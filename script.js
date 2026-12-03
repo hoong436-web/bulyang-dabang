@@ -221,7 +221,7 @@ $$('.characterWall').forEach(wall=>{
 
 
 let girls=local.get('girls')||[];let visibleGirls=3;
-function renderGirls(){const arr=girls.slice(0,visibleGirls);$('#girlsGrid').innerHTML=arr.map((g,i)=>`<article class="girlCard"><img src="${esc(g.image||'assets/shop-interior-booth.webp')}" alt="${esc(g.name)}"><div><h3>${esc(g.name)}</h3><p>${g.age?`나이 ${esc(g.age)}세 · `:''}${esc(g.height||'')}</p><p>${esc(g.bio||'')}</p><button class="outline" data-girl-wall="${i}">이 아가씨에게 손글씨 남기기</button></div></article>`).join('');$('#noGirls').hidden=girls.length>0;$('#girlsMore').hidden=girls.length<=visibleGirls;$('#girlWallTabs').innerHTML=girls.map((g,i)=>`<button data-wall-char="girl-${i}">${esc(g.name)}</button>`).join('')}
+function renderGirls(){const arr=girls.slice(0,visibleGirls);$('#girlsGrid').innerHTML=arr.map((g,i)=>`<article class="girlCard"><img src="${esc(g.image||'assets/shop-interior-booth.webp')}" alt="${esc(g.name)}"><div><h3>${esc(g.name)}</h3><p>${g.age?`나이 ${esc(g.age)}세 · `:''}${esc(g.height||'')}</p><p>${esc(g.bio||'')}</p><button class="outline" data-girl-wall="${esc(g.wall_key??i)}">이 아가씨에게 손글씨 남기기</button></div></article>`).join('');$('#noGirls').hidden=girls.length>0;$('#girlsMore').hidden=girls.length<=visibleGirls;$('#girlWallTabs').innerHTML=girls.map((g,i)=>`<button data-wall-char="girl-${esc(g.wall_key??i)}">${esc(g.name)}</button>`).join('')}
 renderGirls();$('#girlsMore').onclick=()=>{visibleGirls+=3;renderGirls()};
 async function readGirlPhoto(file){
  if(!file)return '';
@@ -238,16 +238,18 @@ $('#girlForm').onsubmit=async e=>{
  e.preventDefault();const submit=e.submitter;submit.disabled=true;const status=$('#girlImageStatus');status.textContent='사진을 준비하고 있습니다.';
  try{
   const photo=await readGirlPhoto($('#girlImageFile').files[0]);
-  const next=[...girls,{name:$('#girlName').value,age:$('#girlAge').value,height:$('#girlHeight').value,bio:$('#girlBio').value,image:photo||'assets/shop-interior-booth.webp'}];
-  try{local.set('girls',next)}catch(err){throw Error('브라우저 저장 공간이 부족합니다. 더 작은 사진으로 다시 시도하세요.')}
-  girls=next;renderGirls();e.target.reset();status.textContent='아가씨와 프로필 사진을 등록했습니다.';
+  if(!adminAuthUser||!adminSupa)throw Error('사장실에 로그인하세요.');
+  let image='assets/shop-interior-booth.webp';
+  if(photo){const blob=await (await fetch(photo)).blob();const path=crypto.randomUUID()+'.webp';const {error}=await adminSupa.storage.from('staff-photos').upload(path,blob,{contentType:blob.type});if(error)throw error;image=adminSupa.storage.from('staff-photos').getPublicUrl(path).data.publicUrl;}
+  const {error}=await adminSupa.from('staff_profiles').insert({name:$('#girlName').value,age:$('#girlAge').value,height:$('#girlHeight').value,bio:$('#girlBio').value,image});if(error)throw error;
+  await loadSharedContent();e.target.reset();status.textContent='모든 기기에 공유되는 프로필을 등록했습니다.';
  }catch(err){status.textContent=err.message||'등록에 실패했습니다.'}
  finally{submit.disabled=false}
 };
 $('#girlsGrid').addEventListener('click',e=>{const b=e.target.closest('[data-girl-wall]');if(!b)return;wallChar='girl-'+b.dataset.girlWall;showTab('wall');$$('[data-wall-char]').forEach(x=>x.classList.toggle('selected',x.dataset.wallChar===wallChar));renderDrawings(wallChar)});
 
-let notices=local.get('notices')||[];function renderNotices(){$('#noticeList').innerHTML=notices.map(n=>`<article class="messageRow"><span><b>${esc(n.title)}</b> · ${esc(n.body)}</span><small>${esc(n.date)}</small></article>`).join('')}
-$('#noticeForm').onsubmit=e=>{e.preventDefault();notices.unshift({title:$('#noticeTitle').value,body:$('#noticeBody').value,date:new Date().toLocaleDateString('ko-KR')});local.set('notices',notices);renderNotices();e.target.reset()};
+let notices=local.get('notices')||[];function renderNotices(){const markup=notices.map(n=>`<article class="messageRow"><span><b>${esc(n.title)}</b> · ${esc(n.body)}</span><small>${esc(n.date)}</small></article>`).join('');$('#noticeList').innerHTML=markup;$('#publicNoticeList').innerHTML=markup||'등록된 공지사항이 없습니다.';renderSharedAdmin()}
+$('#noticeForm').onsubmit=async e=>{e.preventDefault();try{if(!adminAuthUser||!adminSupa)throw Error('사장실에 로그인하세요.');const {error}=await adminSupa.from('shop_notices').insert({title:$('#noticeTitle').value,body:$('#noticeBody').value,date:new Date().toLocaleDateString('ko-KR')});if(error)throw error;await loadSharedContent();e.target.reset();}catch(err){alert(err.message)}};
 let adminAuthUser=null;
 const adminSupa=(dbConfig?.url&&dbConfig?.anonKey&&window.supabase?.createClient)?window.supabase.createClient(dbConfig.url,dbConfig.anonKey,{auth:{storageKey:'bd-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
 $('#adminLogin').addEventListener('submit',async e=>{
@@ -285,3 +287,14 @@ $('#adminLogout').onclick=async()=>{
  $('#adminPass').value='';
  $('#adminStatus').textContent='사장실에서 로그아웃했습니다.';
 };
+
+async function loadSharedContent(){
+ if(!supa)return;
+ const [g,n]=await Promise.all([supa.from('staff_profiles').select('*').order('wall_key'),supa.from('shop_notices').select('*').order('id',{ascending:false})]);
+ if(!g.error){girls=g.data||[];renderGirls();}else console.warn('프로필 조회 실패',g.error);
+ if(!n.error){notices=n.data||[];renderNotices();}else console.warn('공지 조회 실패',n.error);
+}
+function renderSharedAdmin(){const el=$('#sharedAdminList');if(!el)return;el.innerHTML=girls.filter(g=>g.id).map(g=>`<p>${esc(g.name)} <button type="button" data-edit-staff="${g.id}">수정</button> <button type="button" data-delete-staff="${g.id}">삭제</button></p>`).join('')+notices.filter(n=>n.id).map(n=>`<p>${esc(n.title)} <button type="button" data-delete-notice="${n.id}">공지 삭제</button></p>`).join('');}
+$('#sharedAdminList').onclick=async e=>{const b=e.target.closest('button');if(!b||!adminAuthUser)return;try{let result;if(b.dataset.editStaff){const g=girls.find(x=>String(x.id)===b.dataset.editStaff);const name=prompt('이름',g.name);if(name===null)return;const age=prompt('나이',g.age||'');if(age===null)return;const height=prompt('키',g.height||'');if(height===null)return;const bio=prompt('소개',g.bio||'');if(bio===null)return;result=await adminSupa.from('staff_profiles').update({name,age,height,bio}).eq('id',g.id);}else if(b.dataset.deleteStaff){if(!confirm('프로필을 삭제할까요?'))return;result=await adminSupa.from('staff_profiles').delete().eq('id',b.dataset.deleteStaff);}else if(b.dataset.deleteNotice){if(!confirm('공지를 삭제할까요?'))return;result=await adminSupa.from('shop_notices').delete().eq('id',b.dataset.deleteNotice);}if(result?.error)throw result.error;await loadSharedContent();}catch(err){alert(err.message)}};
+loadSharedContent();
+if(supa){supa.channel('shared-shop-content').on('postgres_changes',{event:'*',schema:'public',table:'staff_profiles'},loadSharedContent).on('postgres_changes',{event:'*',schema:'public',table:'shop_notices'},loadSharedContent).subscribe();setInterval(()=>{if(!document.hidden)loadSharedContent()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadSharedContent()});}

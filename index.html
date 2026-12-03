@@ -85,7 +85,7 @@
 </section>
 
 <section id="girls" class="tab page">
- <p class="kicker">THE GIRLS · STAFF</p><h1>아가씨 소개</h1><p class="sub">불량다방에서 만날 수 있는 식구들. 소개는 사장실에서 등록합니다.</p><div id="girlsGrid" class="girlsGrid"></div><p id="noGirls" class="sub">아직 등록된 아가씨가 없습니다.</p><button class="outline" id="girlsMore">아가씨 더 보기</button>
+ <p class="kicker">THE GIRLS · STAFF</p><h1>아가씨 소개</h1><p class="sub">불량다방에서 만날 수 있는 식구들. 소개는 사장실에서 등록합니다.</p><h2>다방 공지사항</h2><div id="publicNoticeList"></div><div id="girlsGrid" class="girlsGrid"></div><p id="noGirls" class="sub">아직 등록된 아가씨가 없습니다.</p><button class="outline" id="girlsMore">아가씨 더 보기</button>
 </section>
 
 <section id="gallery" class="tab page">
@@ -129,7 +129,7 @@
  <div class="accountGrid"><form id="signup" class="form"><h2>처음 오셨나요?</h2><label>이름 또는 별명<input id="signupName" maxlength="18" autocomplete="nickname" required></label><label>이메일 주소<input id="signupEmail" type="email" autocomplete="email" inputmode="email" required></label><label>비밀번호<input id="signupPass" type="password" minlength="6" autocomplete="new-password" required></label><button class="primary">회원가입 · 삐삐 발급</button><p id="signupStatus"></p></form><form id="login" class="form"><h2>다시 오셨나요?</h2><label>이메일 주소<input id="loginEmail" type="email" autocomplete="email" inputmode="email" required></label><label>비밀번호<input id="loginPass" type="password" autocomplete="current-password" required></label><button class="outline">로그인</button><p id="loginStatus"></p></form></div><div class="myAccount"><b id="pagerUser">아직 로그인하지 않았습니다.</b><strong id="myPagerAccount">----</strong><button id="logout" class="outline">로그아웃</button></div>
  <details class="adminDetails"><summary>사장실 · 관리자</summary><form id="adminLogin" class="form"><label>사장 전용 이메일<input id="adminEmail" type="email" autocomplete="username" required></label><label>사장 전용 비밀번호<input id="adminPass" type="password" autocomplete="current-password" required></label><button type="submit">사장실 로그인</button><p id="adminStatus" role="status"></p></form><div id="adminPanel" hidden><div class="adminSessionBar"><span id="adminIdentity">관리자 인증됨</span><button type="button" id="adminLogout" class="outline">사장실 로그아웃</button></div>
   <h2>아가씨 신규 등록</h2><form id="girlForm" class="form"><label>이름<input id="girlName" required></label><label>나이<input id="girlAge" type="number" min="18" max="99"></label><label>키<input id="girlHeight" placeholder="예: 170cm"></label><label>소개<textarea id="girlBio"></textarea></label><label>프로필 사진 선택<input id="girlImageFile" type="file" accept="image/*"><small>JPG, PNG, WEBP 이미지 파일을 선택하세요. (최대 12MB)</small></label><p id="girlImageStatus" class="muted" role="status" aria-live="polite"></p><button class="primary">등록하기</button></form><div id="girlAdmin"></div>
-  <h2>공지사항 작성</h2><form id="noticeForm" class="form"><label>제목<input id="noticeTitle"></label><label>내용<textarea id="noticeBody"></textarea></label><button>공지 등록</button></form><div id="noticeList"></div>
+  <h2>공지사항 작성</h2><form id="noticeForm" class="form"><label>제목<input id="noticeTitle"></label><label>내용<textarea id="noticeBody"></textarea></label><button>공지 등록</button></form><div id="noticeList"></div><h2>공유 콘텐츠 관리</h2><div id="sharedAdminList"></div>
  </div></details>
 </section>
 <section id="inbox" class="tab page"><p class="kicker">YOUR PAGER LOG</p><h1>내 삐삐 수신함</h1><p class="sub">나에게 도착한 호출과 내가 보낸 호출을 확인합니다.</p><div id="inboxFull"></div></section>
