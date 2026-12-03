@@ -46,8 +46,35 @@ function showGate(){if(!current&&!sessionStorage.getItem('bd-gate-dismissed'))$(
 function closeGate(){ $('#signupGate').classList.remove('show');sessionStorage.setItem('bd-gate-dismissed','1')}
 function localSignup(name,pass){let all=users();if(all.some(u=>u.name.toLowerCase()===name.toLowerCase()))throw Error('이미 사용 중인 이름입니다.');let u={id:'local-'+Date.now(),name,pass,pager:uniquePager(),created:new Date().toISOString()};local.set('users',[...all,u]);setSession(u);return u}
 function localLogin(name,pass){let u=users().find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.pass===pass);if(!u)throw Error('이름 또는 비밀번호를 확인하세요.');setSession(u);return u}
-async function signup(name,pass){if(!supa)return localSignup(name,pass);const slug=[...name].map(c=>c.codePointAt(0).toString(16)).join('-');const email='guest-'+slug+'@members.bulyangdabang.com';const {data,error}=await supa.auth.signUp({email,password:pass,options:{data:{display_name:name}}});if(error)throw error;if(!data.user)throw Error('회원 등록 응답이 없습니다.');let pager=uniquePager();for(let attempt=0;attempt<20;attempt++){const {data:exists}=await supa.from('profiles').select('id').eq('pager_no',pager).maybeSingle();if(!exists)break;pager=String(1000+Math.floor(Math.random()*9000))}const {error:pe}=await supa.from('profiles').insert({id:data.user.id,display_name:name,pager_no:pager});if(pe)throw pe;currentAuth=data.user;setSession({id:data.user.id,name,pager});return current}
-async function login(name,pass){if(!supa)return localLogin(name,pass);const slug=[...name].map(c=>c.codePointAt(0).toString(16)).join('-');const email='guest-'+slug+'@members.bulyangdabang.com';const {data,error}=await supa.auth.signInWithPassword({email,password:pass});if(error)throw error;currentAuth=data.user;const {data:p,error:pe}=await supa.from('profiles').select('*').eq('id',data.user.id).single();if(pe)throw pe;setSession({id:data.user.id,name:p.display_name,pager:p.pager_no});return current}
+function accountEmail(name){const normalized=String(name).trim().normalize('NFKC').toLocaleLowerCase('en-US');const slug=[...normalized].map(c=>c.codePointAt(0).toString(16)).join('-');return 'guest-'+slug+'@members.bulyangdabang.com'}
+function requireSupabase(){if(!supa)throw Error('Supabase 연결을 확인할 수 없습니다. supabase/config.js의 URL과 Publishable key, GitHub Pages 배포 상태를 확인하세요.')}
+async function signup(name,pass){
+  requireSupabase();
+  if(!name||name.length>18)throw Error('이름은 1~18자로 입력하세요.');
+  if(pass.length<6)throw Error('비밀번호는 6자 이상이어야 합니다.');
+  const email=accountEmail(name);
+  const {data,error}=await supa.auth.signUp({email,password:pass,options:{data:{display_name:name}}});
+  if(error){if(/already registered|already been registered|user exists/i.test(error.message))throw Error('이미 가입된 이름입니다. 로그인하거나 다른 이름을 사용하세요.');throw error;}
+  if(!data.user)throw Error('회원 등록 응답이 없습니다.');
+  if(!data.session){throw Error('Supabase가 이메일 인증을 요구하고 있습니다. 이 사이트는 이름·비밀번호 가입 방식이라 이메일 인증을 끈 뒤 가입해야 합니다. 계정은 이미 생성됐을 수 있으니 지금 같은 이름으로 재가입하지 마세요.');}
+  currentAuth=data.user;
+  const {data:profile,error:profileError}=await supa.from('profiles').select('id,display_name,pager_no,role').eq('id',data.user.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(!profile)throw Error('인증 계정은 만들어졌지만 회원 프로필이 없습니다. Supabase의 on_auth_user_created 트리거와 handle_new_user 함수를 확인해야 합니다.');
+  setSession({id:profile.id,name:profile.display_name,pager:profile.pager_no,role:profile.role});
+  return current;
+}
+async function login(name,pass){
+  requireSupabase();
+  const email=accountEmail(name);
+  const {data,error}=await supa.auth.signInWithPassword({email,password:pass});
+  if(error)throw Error(/email not confirmed/i.test(error.message)?'이메일 인증이 완료되지 않은 계정입니다. 이름·비밀번호 방식으로 운영하려면 Confirm email 설정을 끈 뒤 미인증 테스트 계정을 정리해야 합니다.':error.message);
+  currentAuth=data.user;
+  const {data:profile,error:profileError}=await supa.from('profiles').select('*').eq('id',data.user.id).single();
+  if(profileError)throw profileError;
+  setSession({id:data.user.id,name:profile.display_name,pager:profile.pager_no,role:profile.role});
+  return current;
+}
 $('#signup').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const u=await signup($('#signupName').value.trim(),$('#signupPass').value);$('#signupStatus').textContent=`가입 완료 · 삐삐 번호 ${u.pager}`;$('#pagerSound').play().catch(()=>{});closeGate()}catch(err){$('#signupStatus').textContent=err.message}finally{b.disabled=false}};
 $('#login').onsubmit=async e=>{e.preventDefault();try{await login($('#loginName').value.trim(),$('#loginPass').value);$('#loginStatus').textContent='로그인했습니다.';closeGate()}catch(err){$('#loginStatus').textContent=err.message}};
 $('#gateSignup').onsubmit=async e=>{e.preventDefault();try{const u=await signup($('#gateName').value.trim(),$('#gatePass').value);$('#gateStatus').textContent=`환영합니다. 삐삐 번호 ${u.pager}가 발급되었습니다.`;$('#pagerSound').play().catch(()=>{});setTimeout(closeGate,800)}catch(err){$('#gateStatus').textContent=err.message}};
