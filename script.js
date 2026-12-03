@@ -5,6 +5,13 @@ if(dbConfig?.url&&dbConfig?.anonKey&&window.supabase?.createClient){try{supa=win
 const local={get(k){try{return JSON.parse(localStorage.getItem('bd-'+k)||'null')}catch{return null}},set(k,v){localStorage.setItem('bd-'+k,JSON.stringify(v))},remove(k){localStorage.removeItem('bd-'+k)}};
 let current=local.get('session')||null, currentAuth=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showLCD(value='----',label='READY · 1998'){
+ const screen=$('#pagerLCD');
+ const caption=$('#pagerLCDLabel');
+ if(screen)screen.textContent=String(value??'----').slice(0,4);
+ if(caption)caption.textContent=String(label??'READY · 1998');
+}
+
 const tabs=$$('.tab');
 function showTab(id){tabs.forEach(t=>t.classList.toggle('active',t.id===id));$$('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));$$('.navgroup').forEach(g=>g.classList.remove('open'));$('#nav').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});if(id==='inbox')renderInbox();}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));

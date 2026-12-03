@@ -5,6 +5,13 @@ if(dbConfig?.url&&dbConfig?.anonKey&&window.supabase?.createClient){try{supa=win
 const local={get(k){try{return JSON.parse(localStorage.getItem('bd-'+k)||'null')}catch{return null}},set(k,v){localStorage.setItem('bd-'+k,JSON.stringify(v))},remove(k){localStorage.removeItem('bd-'+k)}};
 let current=local.get('session')||null, currentAuth=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showLCD(value='----',label='READY · 1998'){
+ const screen=$('#pagerLCD');
+ const caption=$('#pagerLCDLabel');
+ if(screen)screen.textContent=String(value??'----').slice(0,4);
+ if(caption)caption.textContent=String(label??'READY · 1998');
+}
+
 const tabs=$$('.tab');
 function showTab(id){tabs.forEach(t=>t.classList.toggle('active',t.id===id));$$('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));$$('.navgroup').forEach(g=>g.classList.remove('open'));$('#nav').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});if(id==='inbox')renderInbox();}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
@@ -207,7 +214,6 @@ $('#adminLogin').addEventListener('submit',async e=>{
     throw Error('이 계정에는 사장실 관리자 권한이 없습니다.');
   }
   adminAuthUser=data.user;
-  document.querySelector('.adminDetails').open=true;
   $('#adminPanel').hidden=false;
   $('#adminIdentity').textContent=`${profile.display_name} · 관리자 인증됨`;
   $('#adminStatus').textContent='사장실에 로그인했습니다.';
@@ -224,31 +230,3 @@ $('#adminLogout').onclick=async()=>{
  $('#adminPass').value='';
  $('#adminStatus').textContent='사장실에서 로그아웃했습니다.';
 };
-
-// 페이지를 새로 열거나 새로고침해도 유효한 관리자 세션이면 사장실을 다시 표시합니다.
-(async()=>{
- if(!adminSupa)return;
- try{
-  const {data:{session},error}=await adminSupa.auth.getSession();
-  if(error||!session?.user)return;
-  const {data:profile,error:profileError}=await adminSupa
-   .from('profiles').select('id,display_name,role')
-   .eq('id',session.user.id).maybeSingle();
-  if(profileError)throw profileError;
-  if(profile?.role==='admin'){
-   adminAuthUser=session.user;
-   document.querySelector('.adminDetails').open=true;
-   $('#adminPanel').hidden=false;
-   $('#adminIdentity').textContent=`${profile.display_name} · 관리자 인증됨`;
-   $('#adminStatus').textContent='저장된 관리자 세션으로 사장실에 연결되었습니다.';
-   renderNotices();
-  }else{
-   await adminSupa.auth.signOut();
-   $('#adminPanel').hidden=true;
-  }
- }catch(err){
-  console.error('사장실 세션 복구 실패:',err);
-  $('#adminStatus').textContent='관리자 세션 확인 실패: '+(err.message||'권한을 확인하세요.');
- }
-})();
-
