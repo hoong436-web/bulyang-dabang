@@ -46,42 +46,60 @@ function showGate(){if(!current&&!sessionStorage.getItem('bd-gate-dismissed'))$(
 function closeGate(){ $('#signupGate').classList.remove('show');sessionStorage.setItem('bd-gate-dismissed','1')}
 function localSignup(name,pass){let all=users();if(all.some(u=>u.name.toLowerCase()===name.toLowerCase()))throw Error('이미 사용 중인 이름입니다.');let u={id:'local-'+Date.now(),name,pass,pager:uniquePager(),created:new Date().toISOString()};local.set('users',[...all,u]);setSession(u);return u}
 function localLogin(name,pass){let u=users().find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.pass===pass);if(!u)throw Error('이름 또는 비밀번호를 확인하세요.');setSession(u);return u}
-function accountEmail(name){const normalized=String(name).trim().normalize('NFKC').toLocaleLowerCase('en-US');const slug=[...normalized].map(c=>c.codePointAt(0).toString(16)).join('-');return 'guest-'+slug+'@members.bulyangdabang.com'}
 function requireSupabase(){if(!supa)throw Error('Supabase 연결을 확인할 수 없습니다. supabase/config.js의 URL과 Publishable key, GitHub Pages 배포 상태를 확인하세요.')}
-async function signup(name,pass){
+function validEmail(email){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email||'').trim())}
+async function ensureProfile(user,preferredName=''){
+  const {data:existing,error:readError}=await supa.from('profiles').select('id,display_name,pager_no').eq('id',user.id).maybeSingle();
+  if(readError)throw readError;
+  if(existing)return existing;
+  const displayName=String(preferredName||user.user_metadata?.display_name||user.email?.split('@')[0]||'손님').trim();
+  if(!displayName||displayName.length>18)throw Error('이름은 1~18자로 입력하세요.');
+  for(let attempt=0;attempt<8;attempt++){
+    let pager=String(1000+Math.floor(Math.random()*9000));
+    if(['1004','1212','7942','8282'].includes(pager))continue;
+    const {data:created,error}=await supa.from('profiles').insert({id:user.id,display_name:displayName,pager_no:pager}).select('id,display_name,pager_no').single();
+    if(!error)return created;
+    if(error.code==='23505'&&/display_name|profiles_display_name/i.test(error.message))throw Error('이미 사용 중인 이름입니다. 다른 별명을 입력하세요.');
+    if(error.code!=='23505')throw error;
+  }
+  throw Error('삐삐 번호 발급에 실패했습니다. 잠시 후 다시 시도하세요.');
+}
+async function signup(name,email,pass){
   requireSupabase();
+  name=String(name||'').trim();email=String(email||'').trim().toLowerCase();
   if(!name||name.length>18)throw Error('이름은 1~18자로 입력하세요.');
+  if(!validEmail(email))throw Error('올바른 이메일 주소를 입력하세요.');
   if(pass.length<6)throw Error('비밀번호는 6자 이상이어야 합니다.');
-  const email=accountEmail(name);
   const {data,error}=await supa.auth.signUp({email,password:pass,options:{data:{display_name:name}}});
-  if(error){if(/already registered|already been registered|user exists/i.test(error.message))throw Error('이미 가입된 이름입니다. 로그인하거나 다른 이름을 사용하세요.');throw error;}
+  if(error){
+    if(/already registered|already been registered|user exists/i.test(error.message))throw Error('이미 가입된 이메일입니다. 로그인해 주세요.');
+    throw error;
+  }
   if(!data.user)throw Error('회원 등록 응답이 없습니다.');
-  if(!data.session){throw Error('Supabase가 이메일 인증을 요구하고 있습니다. 이 사이트는 이름·비밀번호 가입 방식이라 이메일 인증을 끈 뒤 가입해야 합니다. 계정은 이미 생성됐을 수 있으니 지금 같은 이름으로 재가입하지 마세요.');}
+  if(!data.session)return {confirmationRequired:true,email};
   currentAuth=data.user;
-  const {data:profile,error:profileError}=await supa.from('profiles').select('id,display_name,pager_no,role').eq('id',data.user.id).maybeSingle();
-  if(profileError)throw profileError;
-  if(!profile)throw Error('인증 계정은 만들어졌지만 회원 프로필이 없습니다. Supabase의 on_auth_user_created 트리거와 handle_new_user 함수를 확인해야 합니다.');
-  setSession({id:profile.id,name:profile.display_name,pager:profile.pager_no,role:profile.role});
+  const profile=await ensureProfile(data.user,name);
+  setSession({id:profile.id,name:profile.display_name,pager:profile.pager_no});
   return current;
 }
-async function login(name,pass){
+async function login(email,pass){
   requireSupabase();
-  const email=accountEmail(name);
+  email=String(email||'').trim().toLowerCase();
+  if(!validEmail(email))throw Error('올바른 이메일 주소를 입력하세요.');
   const {data,error}=await supa.auth.signInWithPassword({email,password:pass});
-  if(error)throw Error(/email not confirmed/i.test(error.message)?'이메일 인증이 완료되지 않은 계정입니다. 이름·비밀번호 방식으로 운영하려면 Confirm email 설정을 끈 뒤 미인증 테스트 계정을 정리해야 합니다.':error.message);
+  if(error)throw Error(/email not confirmed/i.test(error.message)?'이메일 인증이 아직 완료되지 않았습니다. 받은 편지함에서 인증 링크를 눌러주세요.':error.message);
   currentAuth=data.user;
-  const {data:profile,error:profileError}=await supa.from('profiles').select('*').eq('id',data.user.id).single();
-  if(profileError)throw profileError;
-  setSession({id:data.user.id,name:profile.display_name,pager:profile.pager_no,role:profile.role});
+  const profile=await ensureProfile(data.user);
+  setSession({id:profile.id,name:profile.display_name,pager:profile.pager_no});
   return current;
 }
-$('#signup').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const u=await signup($('#signupName').value.trim(),$('#signupPass').value);$('#signupStatus').textContent=`가입 완료 · 삐삐 번호 ${u.pager}`;$('#pagerSound').play().catch(()=>{});closeGate()}catch(err){$('#signupStatus').textContent=err.message}finally{b.disabled=false}};
-$('#login').onsubmit=async e=>{e.preventDefault();try{await login($('#loginName').value.trim(),$('#loginPass').value);$('#loginStatus').textContent='로그인했습니다.';closeGate()}catch(err){$('#loginStatus').textContent=err.message}};
-$('#gateSignup').onsubmit=async e=>{e.preventDefault();try{const u=await signup($('#gateName').value.trim(),$('#gatePass').value);$('#gateStatus').textContent=`환영합니다. 삐삐 번호 ${u.pager}가 발급되었습니다.`;$('#pagerSound').play().catch(()=>{});setTimeout(closeGate,800)}catch(err){$('#gateStatus').textContent=err.message}};
-$('#gateClose').onclick=closeGate;$('#guestEnter').onclick=closeGate;$('#gateLogin').onclick=()=>{closeGate();showTab('account');$('#loginName').focus()};
+$('#signup').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const result=await signup($('#signupName').value,$('#signupEmail').value,$('#signupPass').value);if(result.confirmationRequired){$('#signupStatus').textContent=`${result.email}로 인증 메일을 보냈습니다. 메일의 인증 링크를 누른 뒤 로그인하세요.`;return}$('#signupStatus').textContent=`가입 완료 · 삐삐 번호 ${result.pager}`;$('#pagerSound').play().catch(()=>{});closeGate()}catch(err){$('#signupStatus').textContent=err.message}finally{b.disabled=false}};
+$('#login').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await login($('#loginEmail').value,$('#loginPass').value);$('#loginStatus').textContent='로그인했습니다.';closeGate()}catch(err){$('#loginStatus').textContent=err.message}finally{b.disabled=false}};
+$('#gateSignup').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const result=await signup($('#gateName').value,$('#gateEmail').value,$('#gatePass').value);if(result.confirmationRequired){$('#gateStatus').textContent=`${result.email}로 인증 메일을 보냈습니다. 메일의 인증 링크를 누른 뒤 로그인하세요.`;return}$('#gateStatus').textContent=`환영합니다. 삐삐 번호 ${result.pager}가 발급되었습니다.`;$('#pagerSound').play().catch(()=>{});setTimeout(closeGate,800)}catch(err){$('#gateStatus').textContent=err.message}finally{b.disabled=false}};
+$('#gateClose').onclick=closeGate;$('#guestEnter').onclick=closeGate;$('#gateLogin').onclick=()=>{closeGate();showTab('account');$('#loginEmail').focus()};
 $('#logout').onclick=async()=>{if(supa)await supa.auth.signOut();current=null;currentAuth=null;localStorage.removeItem('bd-session');local.remove('session');updateAccount();renderInbox()};
 updateAccount();showGate();
-if(supa){supa.auth.getSession().then(async({data})=>{if(data.session){const {data:p}=await supa.from('profiles').select('*').eq('id',data.session.user.id).maybeSingle();if(p){currentAuth=data.session.user;setSession({id:p.id,name:p.display_name,pager:p.pager_no})}}else{current=null;local.remove('session');updateAccount()}});supa.channel('pager-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'pager_messages'},()=>renderInbox()).subscribe()}
+if(supa){supa.auth.getSession().then(async({data})=>{if(data.session){try{currentAuth=data.session.user;const p=await ensureProfile(data.session.user);setSession({id:p.id,name:p.display_name,pager:p.pager_no})}catch(err){console.error('회원 프로필 복구 실패',err);$('#loginStatus').textContent=err.message}}else{current=null;local.remove('session');updateAccount()}});supa.channel('pager-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'pager_messages'},()=>renderInbox()).subscribe()}
 
 const pagerCodes={486:'사랑해',1004:'천사',8282:'빨리빨리',1212:'홀짝홀짝',7942:'친구 사이'};
 
