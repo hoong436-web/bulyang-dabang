@@ -47,7 +47,7 @@ audio.addEventListener('play',updatePlayer);audio.addEventListener('pause',updat
 
 function users(){return local.get('users')||[]}
 function uniquePager(){const taken=users().map(u=>u.pager);for(let i=0;i<9000;i++){let n=String(1000+Math.floor(Math.random()*9000));if(!taken.includes(n)&&!['1004','1212','7942','8282'].includes(n))return n}return String(Date.now()).slice(-4)}
-function setSession(u){current=u;local.set('session',u);updateAccount();renderInbox()}
+function setSession(u){current=u;local.set('session',u);updateAccount();renderInbox();['public','owner','manager'].forEach(renderDrawings)}
 function updateAccount(){const pager=current?.pager||'로그인 후 발급';$('#myPager').textContent=pager;$('#myPagerAccount').textContent=pager;$('#pagerUser').textContent=current?`${current.name}님, 불량다방 삐삐가 개통되었습니다.`:'아직 로그인하지 않았습니다.';showLCD(current?.pager||'----',current?'MY PAGER':'READY · 1998')}
 function showGate(){if(!current&&!sessionStorage.getItem('bd-gate-dismissed'))$('#signupGate').classList.add('show')}
 function closeGate(){ $('#signupGate').classList.remove('show');sessionStorage.setItem('bd-gate-dismissed','1')}
@@ -165,8 +165,40 @@ updateAccount();
 
 function drawCanvas(canvas,color,size,save){const ctx=canvas.getContext('2d');let active=false,last=null;ctx.lineCap='round';ctx.lineJoin='round';function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}canvas.addEventListener('pointerdown',e=>{active=true;last=point(e);canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(last.x,last.y)});canvas.addEventListener('pointermove',e=>{if(!active)return;const p=point(e);ctx.strokeStyle=color.value;ctx.lineWidth=Number(size.value);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});['pointerup','pointercancel','pointerleave'].forEach(ev=>canvas.addEventListener(ev,()=>active=false));return{clear(){ctx.clearRect(0,0,canvas.width,canvas.height)},save(){save(canvas.toDataURL('image/png'))}}}
 let wallChar='public';const drawingStore=local.get('drawings')||{};
-async function storeDrawing(char,data){const d=local.get('drawings')||{};d[char]=d[char]||[];d[char].push(data);local.set('drawings',d);if(supa&&current?.id&&!String(current.id).startsWith('local-')){const {error}=await supa.from('graffiti').insert({character_key:char,author:current.id,image_data:data});if(error)console.warn('낙서 동기화 실패',error)}renderDrawings(char)}
-async function renderDrawings(char){const target=char==='public'?'#wallSaved':`#saved-${char}`;const el=$(target);if(!el)return;let arr=(local.get('drawings')||{})[char]||[];if(supa&&current?.id&&!String(current.id).startsWith('local-')){const {data,error}=await supa.from('graffiti').select('image_data').eq('character_key',char).order('created_at',{ascending:false}).limit(12);if(!error&&data?.length)arr=data.map(x=>x.image_data).reverse()}el.innerHTML=arr.slice(-12).map(src=>`<img src="${src}" alt="손님이 직접 쓴 낙서">`).join('')}
+async function storeDrawing(char,data){
+ const signedIn=!!(supa&&current?.id&&!String(current.id).startsWith('local-'));
+ if(signedIn){
+  const {error}=await supa.from('graffiti').insert({character_key:char,author:current.id,image_data:data});
+  if(error){console.error('낙서 저장 실패:',error);const status=$('#wallStatus');if(status)status.textContent='낙서를 서버에 저장하지 못했습니다: '+error.message;return}
+  await renderDrawings(char);
+  return;
+ }
+ const d=local.get('drawings')||{};d[char]=d[char]||[];d[char].push(data);local.set('drawings',d);await renderDrawings(char);
+}
+async function renderDrawings(char){
+ const target=char==='public'?'#wallSaved':`#saved-${char}`;const el=$(target);if(!el)return;
+ let arr=(local.get('drawings')||{})[char]||[];
+ if(supa&&current?.id&&!String(current.id).startsWith('local-')){
+  const {data,error}=await supa.from('graffiti').select('id,image_data,created_at').eq('character_key',char).order('created_at',{ascending:true}).limit(100);
+  if(error){console.warn('공유 낙서 불러오기 실패:',error);const status=$('#wallStatus');if(status)status.textContent='공유 낙서를 불러오지 못했습니다: '+error.message}
+  else arr=(data||[]).map(x=>x.image_data);
+ }
+ el.innerHTML=arr.slice(-12).map(src=>`<img src="${src}" alt="손님이 직접 쓴 낙서">`).join('');
+}
+function refreshSharedGraffiti(){
+ if(!supa)return;
+ supa.channel('graffiti-live-sync')
+  .on('postgres_changes',{event:'*',schema:'public',table:'graffiti'},payload=>{
+   const char=payload.new?.character_key||payload.old?.character_key;
+   if(char)renderDrawings(char);
+   else ['public','owner','manager'].forEach(renderDrawings);
+  })
+  .subscribe(status=>{
+   const statusEl=$('#wallStatus');
+   if(statusEl&&status==='SUBSCRIBED')statusEl.textContent='낙서벽 실시간 공유 연결됨';
+   if(statusEl&&status==='CHANNEL_ERROR')statusEl.textContent='실시간 연결 오류. Supabase Realtime 설정을 확인하세요.';
+  });
+}
 const wallCanvas=drawCanvas($('#canvas-wall'),$('#wallColor'),$('#wallSize'),data=>storeDrawing(wallChar,data));
 const charCanvases={};['owner','manager'].forEach(ch=>{charCanvases[ch]=drawCanvas($(`#canvas-${ch}`),$(`#color-${ch}`),$(`#size-${ch}`),data=>storeDrawing(ch,data));renderDrawings(ch)});
 $('#wall').addEventListener('click',e=>{const b=e.target.closest('[data-wall-char]');if(!b)return;wallChar=b.dataset.wallChar;$$('[data-wall-char]').forEach(x=>x.classList.toggle('selected',x===b));renderDrawings(wallChar)});
@@ -174,6 +206,7 @@ $('#wallClear').onclick=()=>wallCanvas.clear();$('#wallSave').onclick=()=>wallCa
 $$('[data-clear]').forEach(b=>b.onclick=()=>{const c=b.dataset.clear;if(charCanvases[c])charCanvases[c].clear()});
 $$('[data-save]').forEach(b=>b.onclick=()=>{const c=b.dataset.save;if(charCanvases[c])charCanvases[c].save()});
 renderDrawings('public');
+refreshSharedGraffiti();
 
 $$('.characterWall').forEach(wall=>{
  wall.addEventListener('pointerenter',e=>{
