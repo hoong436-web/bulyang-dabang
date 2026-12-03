@@ -1,0 +1,17 @@
+불량다방 사장실 Supabase 인증 설정
+
+1. Supabase Dashboard > Authentication > Users > Add user
+2. 사장 전용 이메일과 비밀번호로 사용자를 생성하고 이메일 인증을 완료합니다.
+3. supabase/admin-auth.sql 파일을 열고 ADMIN_EMAIL을 실제 사장 이메일로 바꿉니다.
+4. Supabase > SQL Editor > New query 에 수정한 SQL 전체를 붙여넣고 Run 합니다.
+5. index.html, script.js, style.css, supabase/admin-auth.sql을 포함한 파일을 GitHub에 업로드합니다.
+   기존 supabase/config.js와 assets 폴더는 유지합니다.
+6. 사이트에서 사장실에 사장 전용 이메일/비밀번호로 로그인합니다.
+
+주의
+- 일반 회원 가입용 계정을 사장 계정으로 쓰지 마세요. 별도의 사장 전용 Auth 계정을 만드세요.
+- SQL은 profiles에 role 컬럼을 추가하고 해당 이메일 계정에만 admin 역할을 부여합니다.
+- 기존 회원, 삐삐, 낙서 데이터는 삭제하지 않습니다.
+- 관리자 로그인은 별도 브라우저 저장소를 사용하므로 일반 회원 로그인 세션과 분리됩니다.
+- 현재 사장실의 아가씨/공지 데이터 편집은 기존 코드상 브라우저 localStorage 저장 방식입니다.
+  인증 연결만으로 서버 동기화나 다중 기기 공유까지 자동으로 구현되지는 않습니다.

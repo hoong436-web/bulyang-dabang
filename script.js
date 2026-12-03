@@ -186,4 +186,40 @@ $('#girlsGrid').addEventListener('click',e=>{const b=e.target.closest('[data-gir
 
 let notices=local.get('notices')||[];function renderNotices(){$('#noticeList').innerHTML=notices.map(n=>`<article class="messageRow"><span><b>${esc(n.title)}</b> · ${esc(n.body)}</span><small>${esc(n.date)}</small></article>`).join('')}
 $('#noticeForm').onsubmit=e=>{e.preventDefault();notices.unshift({title:$('#noticeTitle').value,body:$('#noticeBody').value,date:new Date().toLocaleDateString('ko-KR')});local.set('notices',notices);renderNotices();e.target.reset()};
-$('#adminLogin').onsubmit=e=>{e.preventDefault();if($('#adminPass').value!==(local.get('adminPass')||'bulyang1998')){$('#adminStatus').textContent='비밀번호가 틀렸습니다.';return}$('#adminPanel').hidden=false;$('#adminStatus').textContent='사장실이 열렸습니다.';renderNotices()};
+let adminAuthUser=null;
+const adminSupa=(dbConfig?.url&&dbConfig?.anonKey&&window.supabase?.createClient)?window.supabase.createClient(dbConfig.url,dbConfig.anonKey,{auth:{storageKey:'bd-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
+$('#adminLogin').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const button=e.submitter;
+ button.disabled=true;
+ $('#adminStatus').textContent='관리자 계정을 확인하고 있습니다.';
+ try{
+  if(!adminSupa)throw Error('Supabase 연결이 없습니다. supabase/config.js 설정을 확인하세요.');
+  const email=$('#adminEmail').value.trim().toLowerCase();
+  const password=$('#adminPass').value;
+  if(!email||!password)throw Error('사장 전용 이메일과 비밀번호를 입력하세요.');
+  const {data,error}=await adminSupa.auth.signInWithPassword({email,password});
+  if(error)throw Error(error.message);
+  const {data:profile,error:profileError}=await adminSupa.from('profiles').select('id,display_name,role').eq('id',data.user.id).maybeSingle();
+  if(profileError)throw Error('관리자 권한 조회 실패: '+profileError.message);
+  if(!profile||profile.role!=='admin'){
+    await adminSupa.auth.signOut();
+    throw Error('이 계정에는 사장실 관리자 권한이 없습니다.');
+  }
+  adminAuthUser=data.user;
+  $('#adminPanel').hidden=false;
+  $('#adminIdentity').textContent=`${profile.display_name} · 관리자 인증됨`;
+  $('#adminStatus').textContent='사장실에 로그인했습니다.';
+  renderNotices();
+ }catch(err){
+  $('#adminPanel').hidden=true;
+  $('#adminStatus').textContent=err.message||'관리자 로그인에 실패했습니다.';
+ }finally{button.disabled=false}
+});
+$('#adminLogout').onclick=async()=>{
+ if(adminSupa)await adminSupa.auth.signOut();
+ adminAuthUser=null;
+ $('#adminPanel').hidden=true;
+ $('#adminPass').value='';
+ $('#adminStatus').textContent='사장실에서 로그아웃했습니다.';
+};

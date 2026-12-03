@@ -113,3 +113,5 @@ footer{padding:48px 15px 110px;background:#100a08;text-align:center;color:#b9a88
  .gallery img{height:145px}
  .accountGrid{grid-template-columns:1fr}
 }
+
+.adminSessionBar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #8b6a46;margin-bottom:20px}.adminSessionBar button{cursor:pointer}
