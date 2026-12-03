@@ -188,7 +188,27 @@ $$('.characterWall').forEach(wall=>{
 let girls=local.get('girls')||[];let visibleGirls=3;
 function renderGirls(){const arr=girls.slice(0,visibleGirls);$('#girlsGrid').innerHTML=arr.map((g,i)=>`<article class="girlCard"><img src="${esc(g.image||'assets/shop-interior-booth.webp')}" alt="${esc(g.name)}"><div><h3>${esc(g.name)}</h3><p>${g.age?`나이 ${esc(g.age)}세 · `:''}${esc(g.height||'')}</p><p>${esc(g.bio||'')}</p><button class="outline" data-girl-wall="${i}">이 아가씨에게 손글씨 남기기</button></div></article>`).join('');$('#noGirls').hidden=girls.length>0;$('#girlsMore').hidden=girls.length<=visibleGirls;$('#girlWallTabs').innerHTML=girls.map((g,i)=>`<button data-wall-char="girl-${i}">${esc(g.name)}</button>`).join('')}
 renderGirls();$('#girlsMore').onclick=()=>{visibleGirls+=3;renderGirls()};
-$('#girlForm').onsubmit=e=>{e.preventDefault();girls.push({name:$('#girlName').value,age:$('#girlAge').value,height:$('#girlHeight').value,bio:$('#girlBio').value,image:$('#girlImage').value});local.set('girls',girls);renderGirls();e.target.reset()};
+async function readGirlPhoto(file){
+ if(!file)return '';
+ if(!file.type.startsWith('image/'))throw Error('이미지 파일만 선택할 수 있습니다.');
+ if(file.size>12*1024*1024)throw Error('사진은 12MB 이하 파일을 선택하세요.');
+ const source=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('사진 파일을 읽지 못했습니다.'));r.readAsDataURL(file)});
+ const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('이미지를 열 수 없습니다.'));i.src=source});
+ const scale=Math.min(1,1200/Math.max(img.width,img.height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+ canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+ return await new Promise((resolve,reject)=>canvas.toBlob(blob=>{if(!blob)return reject(Error('사진 변환에 실패했습니다.'));const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('변환된 사진을 읽지 못했습니다.'));r.readAsDataURL(blob)},'image/webp',0.78));
+}
+$('#girlForm').onsubmit=async e=>{
+ e.preventDefault();const submit=e.submitter;submit.disabled=true;const status=$('#girlImageStatus');status.textContent='사진을 준비하고 있습니다.';
+ try{
+  const photo=await readGirlPhoto($('#girlImageFile').files[0]);
+  const next=[...girls,{name:$('#girlName').value,age:$('#girlAge').value,height:$('#girlHeight').value,bio:$('#girlBio').value,image:photo||'assets/shop-interior-booth.webp'}];
+  try{local.set('girls',next)}catch(err){throw Error('브라우저 저장 공간이 부족합니다. 더 작은 사진으로 다시 시도하세요.')}
+  girls=next;renderGirls();e.target.reset();status.textContent='아가씨와 프로필 사진을 등록했습니다.';
+ }catch(err){status.textContent=err.message||'등록에 실패했습니다.'}
+ finally{submit.disabled=false}
+};
 $('#girlsGrid').addEventListener('click',e=>{const b=e.target.closest('[data-girl-wall]');if(!b)return;wallChar='girl-'+b.dataset.girlWall;showTab('wall');$$('[data-wall-char]').forEach(x=>x.classList.toggle('selected',x.dataset.wallChar===wallChar));renderDrawings(wallChar)});
 
 let notices=local.get('notices')||[];function renderNotices(){$('#noticeList').innerHTML=notices.map(n=>`<article class="messageRow"><span><b>${esc(n.title)}</b> · ${esc(n.body)}</span><small>${esc(n.date)}</small></article>`).join('')}
