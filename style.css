@@ -19,3 +19,97 @@ footer{padding:48px 15px 110px;background:#100a08;text-align:center;color:#b9a88
 @media(max-width:1050px){header{padding:8px 3%}.brand img{width:58px;height:58px}.brand .brand-hanja{width:45px;height:45px}.navtop{padding:13px 9px;font-size:12px}.submenu{min-width:180px}}
 @media(max-width:820px){header{height:auto;min-height:76px;flex-wrap:wrap}.hamb{display:block}nav{display:none;width:100%;align-items:stretch;flex-direction:column;padding:10px 0 4px}nav.open{display:flex}.navgroup{width:100%}.navtop{width:100%;text-align:left;display:flex;justify-content:space-between;background:#241710}.submenu{position:static;box-shadow:none;width:100%;background:#130d0a;border:0;padding:4px 12px}.navgroup.open .submenu{display:grid}.hero{min-height:590px}.heroText{left:7%;right:6%;top:12%}.heroStamp{right:5%;bottom:5%}.homeFeatures{grid-template-columns:1fr}.feature{height:220px;border-right:0;border-bottom:1px solid #715238}.pagerStudio{grid-template-columns:1fr;gap:25px}.pagerPhysical{max-width:330px}.pagerFormPanel{max-width:600px;width:100%;margin:auto}.managerProfile{grid-template-columns:240px 1fr}.signatureGrid{grid-template-columns:repeat(2,1fr)}.gallery{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.topline{font-size:8px;padding:0 3%;letter-spacing:.7px}.topline span:last-child{display:none}.brand img{width:52px;height:52px}.brand .brand-hanja{width:40px;height:40px}.hero{min-height:620px;height:80vh;background-position:58% center}.heroText{top:10%}.heroText h1{font-size:40px}.slogan{font-size:24px}.heroStamp{font-size:16px}.page{padding:48px 5% 75px}.page>h1{font-size:36px}.menuPaper{padding:30px 7%}.menuPaper:before{inset:8px}.menuList{grid-template-columns:1fr;padding:14px 0}.menuItem{font-size:15px;padding:12px 0}.menuHead img{width:60px;height:60px}.menuHead h2{font-size:26px}.signatureGrid{grid-template-columns:1fr 1fr;gap:10px}.signatureGrid img{height:155px}.signatureGrid figcaption{padding:11px}.signatureGrid b{font-size:16px}.signatureGrid span{font-size:11px}.ownerLetter{padding:25px;min-height:620px}.managerProfile{grid-template-columns:1fr;gap:18px;padding:18px}.managerProfile>img{height:380px;object-position:top}.girlsGrid{grid-template-columns:1fr 1fr;gap:10px}.girlCard img{height:210px}.girlCard div{padding:12px}.gallery{grid-template-columns:1fr 1fr;gap:10px}.gallery img{height:160px}.gallery figcaption{font-size:12px}.pagerFormPanel{padding:20px}.pagerLCD span{font-size:25px;letter-spacing:3px}.pagerLCD small{font-size:6px}.pagerCodes{grid-template-columns:1fr 1fr}.pagerDevice{max-width:100%}.mainWall{height:330px}.ownerWall{height:300px}.characterWall{padding:12px}.drawtools{gap:8px}.drawtools button{padding:9px 11px}.albumCover{gap:12px}.albumCover img{width:115px;height:130px}.albumCover h2{font-size:22px}.cassetteMachine{height:175px;width:95%}.deckBody{padding:16px 12px}.deckControls{gap:6px}.deckControls button{padding:10px 12px;font-size:11px}.albumShelf{gap:8px}.albumShelf span{font-size:10px}.accountGrid{grid-template-columns:1fr}.myAccount{flex-wrap:wrap;gap:12px}.miniPlayer{gap:8px;padding:7px 3%;height:66px}.miniPlayer>img{width:35px;height:35px}.miniPlayer select{max-width:145px;font-size:10px}.miniPlayer .miniOpen{font-size:10px;padding:8px}.miniPlayer span{display:none}footer{padding-bottom:100px}.storyHero{min-height:280px;padding:25px}.storyCopy{font-size:14px}}
+
+
+/* 2026-12 Bullyang Dabang refinement: single mark, signature carousel, daily cup, responsive layout */
+.brand{gap:0;flex:0 0 auto}
+.brand img{width:108px;height:82px;object-fit:contain}
+.homeFoot{padding:28px 12px 34px}
+.homeFoot p{margin:0 0 8px;font:12px var(--ui);letter-spacing:2px;color:#b99b68}
+.homeFoot strong{font:600 19px/1.6 var(--serif);color:#e8d3aa}
+.gateCard>img{width:142px;height:142px;margin:4px auto 8px;object-fit:contain}
+.signatureCarousel{max-width:1040px;margin:42px auto 0;display:grid;grid-template-columns:54px minmax(0,1fr) 54px;align-items:center;gap:18px}
+.signatureSlide{grid-column:2;grid-row:1;display:none;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:38px;margin:0;padding:24px;background:linear-gradient(135deg,#302018,#1c120e);border:1px solid #765b3b;box-shadow:0 24px 55px #0005;animation:signatureFade .35s ease}
+.signatureSlide.active{display:grid}
+.signatureSlide>img{width:100%;height:390px;object-fit:cover;display:block}
+.signatureSlide figcaption{display:grid;gap:15px;padding:10px}
+.signatureSlide figcaption small{font:10px var(--ui);letter-spacing:2px;color:#c39b62}
+.signatureSlide figcaption b{font:700 clamp(28px,4vw,44px) var(--serif);color:#efd6a5}
+.signatureSlide figcaption span{font:15px/2 var(--serif);color:#d0bea0}
+.signatureArrow{grid-row:1;width:48px;height:48px;border:1px solid #876b47;background:#241710;color:#e9d5ad;font:32px/1 var(--serif);cursor:pointer}
+.signatureArrow:hover{background:#96372b}
+#signaturePrev{grid-column:1}#signatureNext{grid-column:3}
+.signatureDots{grid-column:1/4;display:flex;justify-content:center;gap:9px;padding-top:12px}
+.signatureDots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:#70563a}
+.signatureDots button.selected{background:#c79a61;transform:scale(1.35)}
+.todayCupFeature{max-width:960px;margin:38px auto 0;display:grid;grid-template-columns:minmax(260px,.9fr) 1.1fr;align-items:center;gap:48px;padding:34px;background:#2b1c14;border:1px solid #6d5033}
+.todayCupFeature img{width:100%;max-height:420px;object-fit:contain;background:#21150f}
+.todayCupFeature small{font:10px var(--ui);letter-spacing:2px;color:#c29b64}
+.todayCupFeature h2{font:700 38px var(--serif);color:#eed5a7}
+.todayCupFeature p{font:15px/2 var(--serif);color:#d1bea0}
+.todayCupFeature .todayCupNote{color:#d5a76b;border-top:1px solid #72563a;padding-top:18px}
+.wallCanvasWrap>img{opacity:.24;filter:brightness(.9) sepia(.12)}
+.characterWall{position:relative}
+.drawtools{transition:opacity .25s ease,visibility .25s ease}
+.characterWall.tools-hidden>.drawtools{opacity:0;visibility:hidden;pointer-events:none}
+.pagerFormPanel input:focus{outline:2px solid #96372b;outline-offset:1px}
+#toPager,#pagerMsg{letter-spacing:4px}
+@keyframes signatureFade{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:820px){
+ .brand img{width:92px;height:72px}
+ .signatureCarousel{grid-template-columns:38px minmax(0,1fr) 38px;gap:8px}
+ .signatureSlide{gap:18px;padding:16px}
+ .signatureSlide>img{height:300px}
+ .signatureArrow{width:36px;height:42px}
+ .todayCupFeature{gap:24px;padding:24px}
+ .pagerFormPanel{padding:24px}
+ .pagerCodes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ header{padding:7px 4%;min-height:70px}
+ .brand img{width:82px;height:64px}
+ .topline span:nth-child(2){font-size:7px}
+ .hero{min-height:650px}
+ .heroText h1{font-size:clamp(34px,9vw,42px);letter-spacing:-1px}
+ .introline{font-size:13px;line-height:1.8}
+ .slogan{font-size:21px;line-height:1.65;margin:20px 0}
+ .heroActions{flex-wrap:wrap}
+ .homeFeatures{grid-template-columns:1fr}
+ .feature{height:185px;padding:24px 7%}
+ .page{padding:42px 4% 88px}
+ .page>h1{font-size:32px}
+ .signatureCarousel{grid-template-columns:28px minmax(0,1fr) 28px;gap:5px;margin-top:24px}
+ .signatureSlide{grid-template-columns:1fr;gap:12px;padding:12px}
+ .signatureSlide>img{height:220px;max-height:52vw}
+ .signatureSlide figcaption{padding:5px 4px 10px;gap:8px}
+ .signatureSlide figcaption b{font-size:26px}
+ .signatureSlide figcaption span{font-size:13px;line-height:1.8}
+ .signatureArrow{width:28px;height:36px;font-size:24px}
+ .signatureDots{padding-top:10px}
+ .todayCupFeature{grid-template-columns:1fr;gap:16px;padding:18px}
+ .todayCupFeature img{max-height:260px}
+ .todayCupFeature h2{font-size:29px}
+ .todayCupFeature p{font-size:13px}
+ .pagerStudio{margin:28px auto;gap:18px}
+ .pagerPhysical{max-width:270px}
+ .pagerFormPanel{padding:18px;box-shadow:6px 7px 0 #ad9167}
+ .pagerFormPanel input{font-size:16px;padding:13px}
+ .keypad{gap:6px}
+ .keypad button{padding:12px 8px;min-height:44px}
+ .pagerCodes button{font-size:11px}
+ .managerProfile{grid-template-columns:1fr;padding:18px;gap:18px}
+ .managerProfile>img{max-width:240px;margin:auto}
+ .ownerLetter{padding:22px;min-height:unset}
+ .characterWall{padding:14px}
+ .mainWall{height:58vw;min-height:230px}
+ .ownerWall{height:55vw;min-height:220px}
+ .drawtools{gap:8px}
+ .drawtools button{padding:10px 12px}
+ .gateCard{padding:30px 22px}
+ .gateCard>img{width:126px;height:126px}
+ .miniPlayer{height:auto;min-height:64px;padding:7px 3%;gap:8px}
+ .miniPlayer button{min-width:36px}
+ .gallery{grid-template-columns:1fr 1fr;gap:10px}
+ .gallery img{height:145px}
+ .accountGrid{grid-template-columns:1fr}
+}

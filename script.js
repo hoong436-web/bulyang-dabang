@@ -84,12 +84,55 @@ updateAccount();showGate();
 if(supa){supa.auth.getSession().then(async({data})=>{if(data.session){const {data:p}=await supa.from('profiles').select('*').eq('id',data.session.user.id).maybeSingle();if(p){currentAuth=data.session.user;setSession({id:p.id,name:p.display_name,pager:p.pager_no})}}else{current=null;local.remove('session');updateAccount()}});supa.channel('pager-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'pager_messages'},()=>renderInbox()).subscribe()}
 
 const pagerCodes={486:'사랑해',1004:'천사',8282:'빨리빨리',1212:'홀짝홀짝',7942:'친구 사이'};
-$$('[data-code]').forEach(b=>b.onclick=()=>{$('#pagerMsg').value=b.dataset.code;showLCD(b.dataset.code,'CODE READY')});
-function showLCD(num,label='READY'){ $('#pagerLCD').textContent=String(num).slice(0,4);$('#pagerLCDLabel').textContent=label}
-$('#pagerMsg').addEventListener('input',e=>showLCD(e.target.value||'----','MESSAGE'));
-$('#toPager').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,4));
-$('#pagerMsg').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,4));
-$('#keypad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.textContent;const input=$('#pagerMsg');if(v==='⌫')input.value=input.value.slice(0,-1);else if(input.value.length<4)input.value+=v;showLCD(input.value||'----','MESSAGE')});
+
+let activePagerInput = $('#toPager');
+['#toPager','#pagerMsg'].forEach(selector=>{
+ const field=$(selector);
+ field.addEventListener('focus',()=>{
+  activePagerInput=field;
+  showLCD(field.value||'----',selector==='#toPager'?'RECIPIENT':'MESSAGE');
+ });
+ field.addEventListener('click',()=>{activePagerInput=field});
+});
+$('#toPager').addEventListener('input',e=>{
+ e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);
+ showLCD(e.target.value||'----','RECIPIENT');
+});
+$('#pagerMsg').addEventListener('input',e=>{
+ e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);
+ showLCD(e.target.value||'----','MESSAGE');
+});
+$$('[data-code]').forEach(b=>b.onclick=()=>{
+ activePagerInput=$('#pagerMsg');
+ activePagerInput.value=b.dataset.code;
+ activePagerInput.focus();
+ showLCD(activePagerInput.value,'CODE READY');
+});
+$('#keypad').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const input=activePagerInput||$('#toPager');
+ const v=b.textContent.trim();
+ if(v==='⌫'||v==='⌦')input.value=input.value.slice(0,-1);
+ else if(/^\d$/.test(v)&&input.value.length<4)input.value+=v;
+ input.focus();
+ showLCD(input.value||'----',input.id==='toPager'?'RECIPIENT':'MESSAGE');
+});
+
+// Signature menu: one centered slide at a time.
+(()=>{
+ const slides=$$('.signatureSlide'),dots=$$('#signatureDots button');
+ if(!slides.length)return;
+ let index=0;
+ const show=(next)=>{
+  index=(next+slides.length)%slides.length;
+  slides.forEach((slide,i)=>slide.classList.toggle('active',i===index));
+  dots.forEach((dot,i)=>dot.classList.toggle('selected',i===index));
+ };
+ $('#signaturePrev').addEventListener('click',()=>show(index-1));
+ $('#signatureNext').addEventListener('click',()=>show(index+1));
+ dots.forEach((dot,i)=>dot.addEventListener('click',()=>show(i)));
+})();
+
 async function getMessages(){if(supa&&current?.id&&!String(current.id).startsWith('local-')){const {data,error}=await supa.from('pager_messages').select('id,message,created_at,sender_profile:profiles!pager_messages_sender_fkey(display_name,pager_no),recipient_profile:profiles!pager_messages_recipient_fkey(display_name,pager_no)').or(`sender.eq.${current.id},recipient.eq.${current.id}`).order('created_at',{ascending:false}).limit(40);if(!error)return data.map(x=>({from:x.sender_profile?.display_name||'손님',to:x.recipient_profile?.display_name||'손님',fromPager:x.sender_profile?.pager_no,toPager:x.recipient_profile?.pager_no,message:x.message,time:new Date(x.created_at).toLocaleString('ko-KR')}))}return local.get('messages')||[]}
 async function renderInbox(){const m=await getMessages();const mine=m.filter(x=>current&&(x.to===current.name||x.from===current.name||x.toPager===current.pager||x.fromPager===current.pager));const rows=mine.map(x=>`<div class="messageRow"><span>${x.from===current?.name||x.fromPager===current?.pager?'보냄':'받음'} · ${esc(x.from)} → ${esc(x.to)} <b>${esc(x.message)}</b> ${pagerCodes[x.message]?`· ${pagerCodes[x.message]}`:''}</span><small>${esc(x.time)}</small></div>`).join('')||'<p class="sub">아직 도착한 호출이 없습니다.</p>';$('#pagerMessages').innerHTML=rows;$('#inboxFull').innerHTML=rows}
 $('#pagerForm').onsubmit=async e=>{e.preventDefault();if(!current){$('#pagerStatus').textContent='먼저 회원가입 또는 로그인하세요.';showGate();return}const target=$('#toPager').value.trim(),message=$('#pagerMsg').value.trim();if(!/^\d{3,4}$/.test(target)||!/^\d{3,4}$/.test(message)){$('#pagerStatus').textContent='삐삐 번호와 숫자 메시지는 3~4자리로 입력하세요.';return}try{if(supa&&!String(current.id).startsWith('local-')){const {data:recipient,error:re}=await supa.from('profiles').select('id,display_name').eq('pager_no',target).single();if(re||!recipient)throw Error('등록된 삐삐 번호가 아닙니다.');const {error}=await supa.from('pager_messages').insert({sender:current.id,recipient:recipient.id,message});if(error)throw error;$('#pagerStatus').textContent=`${recipient.display_name}님에게 호출을 보냈습니다.`}else{const to=users().find(u=>u.pager===target);if(!to)throw Error('이 브라우저에 등록된 번호가 아닙니다. 다른 기기 간 전송은 Supabase 연결 후 가능합니다.');const all=local.get('messages')||[];all.push({from:current.name,fromPager:current.pager,to:to.name,toPager:to.pager,message,time:new Date().toLocaleString('ko-KR')});local.set('messages',all);$('#pagerStatus').textContent=`${to.name}님에게 호출을 보냈습니다.`}showLCD('CALL','SENT');$('#pagerSound').currentTime=0;$('#pagerSound').play().catch(()=>{});$('#pagerMsg').value='';renderInbox()}catch(err){$('#pagerStatus').textContent=err.message}};
@@ -106,6 +149,16 @@ $('#wallClear').onclick=()=>wallCanvas.clear();$('#wallSave').onclick=()=>wallCa
 $$('[data-clear]').forEach(b=>b.onclick=()=>{const c=b.dataset.clear;if(charCanvases[c])charCanvases[c].clear()});
 $$('[data-save]').forEach(b=>b.onclick=()=>{const c=b.dataset.save;if(charCanvases[c])charCanvases[c].save()});
 renderDrawings('public');
+
+$$('.characterWall').forEach(wall=>{
+ wall.addEventListener('pointerenter',e=>{
+  if(e.pointerType==='mouse')wall.classList.remove('tools-hidden');
+ });
+ wall.addEventListener('pointerleave',e=>{
+  if(e.pointerType==='mouse')wall.classList.add('tools-hidden');
+ });
+});
+
 
 let girls=local.get('girls')||[];let visibleGirls=3;
 function renderGirls(){const arr=girls.slice(0,visibleGirls);$('#girlsGrid').innerHTML=arr.map((g,i)=>`<article class="girlCard"><img src="${esc(g.image||'assets/shop-interior-booth.webp')}" alt="${esc(g.name)}"><div><h3>${esc(g.name)}</h3><p>${g.age?`나이 ${esc(g.age)}세 · `:''}${esc(g.height||'')}</p><p>${esc(g.bio||'')}</p><button class="outline" data-girl-wall="${i}">이 아가씨에게 손글씨 남기기</button></div></article>`).join('');$('#noGirls').hidden=girls.length>0;$('#girlsMore').hidden=girls.length<=visibleGirls;$('#girlWallTabs').innerHTML=girls.map((g,i)=>`<button data-wall-char="girl-${i}">${esc(g.name)}</button>`).join('')}

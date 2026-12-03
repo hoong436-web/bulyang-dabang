@@ -12,11 +12,11 @@
 <body>
 <div class="topline"><span>INCHEON · KOREA</span><span>不良茶房 · SINCE 1998</span><span>年中無休 · 24 HOURS</span></div>
 <header>
- <a class="brand" href="#" data-tab="home" aria-label="불량다방 홈"><img src="assets/logo-ko.webp" alt="불량다방 로고"><img class="brand-hanja" src="assets/logo-hanja.webp" alt="不良茶房"></a>
+ <a class="brand" href="#" data-tab="home" aria-label="불량다방 홈"><img src="assets/logo-ko.webp" alt="불량다방 로고"></a>
  <button id="navToggle" class="hamb" aria-label="메뉴 열기">☰</button>
  <nav id="nav" aria-label="주 메뉴">
   <div class="navgroup"><button class="navtop active" data-menu="cafe"><img class="navicon" src="assets/icon-cup.svg" alt="">다방 <span>⌄</span></button><div class="submenu"><button data-tab="home">다방 홈</button><button data-tab="intro">다방 이야기</button><button data-tab="gallery"><img class="subicon" src="assets/icon-wall.svg" alt="">사진첩</button></div></div>
-  <div class="navgroup"><button class="navtop" data-menu="menu"><img class="navicon" src="assets/icon-menu.svg" alt="">차림표 <span>⌄</span></button><div class="submenu"><button data-tab="menu">불량 메뉴</button><button data-tab="signature">시그니처 메뉴</button></div></div>
+  <div class="navgroup"><button class="navtop" data-menu="menu"><img class="navicon" src="assets/icon-menu.svg" alt="">차림표 <span>⌄</span></button><div class="submenu"><button data-tab="menu">불량 메뉴</button><button data-tab="signature">시그니처 메뉴</button><button data-tab="today-cup">오늘의 찻잔</button></div></div>
   <div class="navgroup"><button class="navtop" data-menu="people"><img class="navicon" src="assets/icon-people.svg" alt="">불량 식구들 <span>⌄</span></button><div class="submenu"><button data-tab="owner">사장 잭슨</button><button data-tab="manager">매니저 · 마담</button><button data-tab="girls">아가씨 소개</button></div></div>
   <div class="navgroup"><button class="navtop" data-menu="community"><img class="navicon" src="assets/icon-pager.svg" alt="">다방 안쪽 <span>⌄</span></button><div class="submenu"><button data-tab="pager">불량 삐삐</button><button data-tab="wall"><img class="subicon" src="assets/icon-wall.svg" alt="">손글씨 낙서벽</button><button data-tab="cassette"><img class="subicon" src="assets/icon-cassette.svg" alt="">카세트 음악실</button></div></div>
   <div class="navgroup"><button class="navtop" data-menu="guest"><img class="navicon" src="assets/icon-user.svg" alt="">손님 <span>⌄</span></button><div class="submenu"><button data-tab="account"><img class="subicon" src="assets/icon-user.svg" alt="">회원 등록·로그인</button><button data-tab="inbox">내 삐삐 수신함</button></div></div>
@@ -39,7 +39,7 @@
   <button class="feature pagerFeature" data-tab="pager"><span>02 · BULYANG PAGER</span><b>그대에게<br>삐삐를 보내세요</b><small>숫자 네 자리로 전하는 마음 ↗</small></button>
   <button class="feature musicFeature" data-tab="cassette"><span>03 · CASSETTE CLUB</span><b>오늘의 카세트</b><small>세 장의 불량다방 앨범 ↗</small></button>
  </div>
- <div class="homeFoot"><img src="assets/logo-hanja.webp" alt="不良茶房"><p>비행기는 잘못 탔지만, 그대에겐 순정을 탑니다.</p></div>
+ <div class="homeFoot"><p>不良茶房 · SINCE 1998</p><strong>비행기는 잘못 탔지만, 그대에겐 순정을 탑니다.</strong></div>
 </section>
 
 <section id="intro" class="tab page">
@@ -57,12 +57,19 @@
 
 <section id="signature" class="tab page">
  <p class="kicker">HOUSE SIGNATURE · 1998</p><h1>시그니처 메뉴</h1><p class="sub">일반 차림표와 구분한 불량다방의 대표 메뉴.</p>
- <div class="signatureGrid">
-  <figure><img src="assets/menu-black-coffee.webp"><figcaption><b>불량커피</b><span>다방의 기본, 진한 한 잔</span></figcaption></figure>
-  <figure><img src="assets/menu-sweet-rice-tea.webp"><figcaption><b>불량 쌍화차</b><span>느긋하게 마시는 따뜻한 차</span></figcaption></figure>
-  <figure><img src="assets/menu-cocoa.webp"><figcaption><b>불량 코코아</b><span>달콤한 밤의 선택</span></figcaption></figure>
-  <figure><img src="assets/coffee-cup.webp"><figcaption><b>오늘의 찻잔</b><span>불량다방의 작은 상징</span></figcaption></figure>
+ <div class="signatureCarousel" aria-label="시그니처 메뉴 슬라이드">
+  <button class="signatureArrow" id="signaturePrev" type="button" aria-label="이전 메뉴">‹</button>
+  <figure class="signatureSlide active"><img src="assets/menu-black-coffee.webp" alt="불량커피"><figcaption><small>HOUSE SIGNATURE · 01</small><b>불량커피</b><span>다방의 기본, 진한 한 잔. 오래된 유리잔에 담아 내는 불량다방의 첫 번째 얼굴입니다.</span></figcaption></figure>
+  <figure class="signatureSlide"><img src="assets/menu-sweet-rice-tea.webp" alt="불량 쌍화차"><figcaption><small>HOUSE SIGNATURE · 02</small><b>불량 쌍화차</b><span>천천히 식혀 마시는 따뜻한 차. 진한 향과 고소한 맛이 오래 남습니다.</span></figcaption></figure>
+  <figure class="signatureSlide"><img src="assets/menu-cocoa.webp" alt="불량 코코아"><figcaption><small>HOUSE SIGNATURE · 03</small><b>불량 코코아</b><span>달콤한 밤을 위한 한 잔. 늦은 시간에도 부담 없이 즐기는 다방의 코코아입니다.</span></figcaption></figure>
+  <button class="signatureArrow" id="signatureNext" type="button" aria-label="다음 메뉴">›</button>
+  <div class="signatureDots" id="signatureDots"><button class="selected" type="button" aria-label="1번 메뉴"></button><button type="button" aria-label="2번 메뉴"></button><button type="button" aria-label="3번 메뉴"></button></div>
  </div>
+</section>
+
+<section id="today-cup" class="tab page todayCupPage">
+ <p class="kicker">A CUP FOR TODAY · 不良茶房</p><h1>오늘의 찻잔</h1><p class="sub">오늘 이곳에 머무는 손님을 위해 준비한 한 잔.</p>
+ <div class="todayCupFeature"><img src="assets/coffee-cup.webp" alt="오늘의 찻잔"><div><small>THE DAILY CUP · 1998</small><h2>오늘의 찻잔</h2><p>매일 다른 기분으로, 늘 같은 자리에서. 불량다방이 오늘 당신에게 권하는 작은 한 잔입니다.</p><p class="todayCupNote">커피 한 잔과 잠시 쉬어 가는 시간.</p></div></div>
 </section>
 
 <section id="owner" class="tab page">
