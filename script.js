@@ -47,7 +47,7 @@ audio.addEventListener('play',updatePlayer);audio.addEventListener('pause',updat
 
 function users(){return local.get('users')||[]}
 function uniquePager(){const taken=users().map(u=>u.pager);for(let i=0;i<9000;i++){let n=String(1000+Math.floor(Math.random()*9000));if(!taken.includes(n)&&!['1004','1212','7942','8282'].includes(n))return n}return String(Date.now()).slice(-4)}
-function setSession(u){current=u;local.set('session',u);updateAccount();renderInbox();['public','owner','manager'].forEach(renderDrawings)}
+function setSession(u){current=u;local.set('session',u);updateAccount();renderInbox();refreshSharedGraffiti();['public','owner','manager'].forEach(renderDrawings)}
 function updateAccount(){const pager=current?.pager||'로그인 후 발급';$('#myPager').textContent=pager;$('#myPagerAccount').textContent=pager;$('#pagerUser').textContent=current?`${current.name}님, 불량다방 삐삐가 개통되었습니다.`:'아직 로그인하지 않았습니다.';showLCD(current?.pager||'----',current?'MY PAGER':'READY · 1998')}
 function showGate(){if(!current&&!sessionStorage.getItem('bd-gate-dismissed'))$('#signupGate').classList.add('show')}
 function closeGate(){ $('#signupGate').classList.remove('show');sessionStorage.setItem('bd-gate-dismissed','1')}
@@ -185,9 +185,11 @@ async function renderDrawings(char){
  }
  el.innerHTML=arr.slice(-12).map(src=>`<img src="${src}" alt="손님이 직접 쓴 낙서">`).join('');
 }
+let graffitiChannel=null;
 function refreshSharedGraffiti(){
  if(!supa)return;
- supa.channel('graffiti-live-sync')
+ if(graffitiChannel){supa.removeChannel(graffitiChannel);graffitiChannel=null;}
+ graffitiChannel=supa.channel('graffiti-live-sync')
   .on('postgres_changes',{event:'*',schema:'public',table:'graffiti'},payload=>{
    const char=payload.new?.character_key||payload.old?.character_key;
    if(char)renderDrawings(char);
@@ -196,7 +198,7 @@ function refreshSharedGraffiti(){
   .subscribe(status=>{
    const statusEl=$('#wallStatus');
    if(statusEl&&status==='SUBSCRIBED')statusEl.textContent='낙서벽 실시간 공유 연결됨';
-   if(statusEl&&status==='CHANNEL_ERROR')statusEl.textContent='실시간 연결 오류. Supabase Realtime 설정을 확인하세요.';
+   if(statusEl&&(status==='CHANNEL_ERROR'||status==='TIMED_OUT'))statusEl.textContent='실시간 연결 오류. 로그인 상태와 Supabase Realtime 설정을 확인하세요.';
   });
 }
 const wallCanvas=drawCanvas($('#canvas-wall'),$('#wallColor'),$('#wallSize'),data=>storeDrawing(wallChar,data));
