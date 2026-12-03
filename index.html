@@ -2,54 +2,134 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1b100d">
-<meta name="description" content="1998년 인천, 불량다방. 비행기는 잘못 탔지만, 그대에겐 순정을 탑니다.">
-<title>불량다방 不良茶房 — Since 1998</title>
-<link rel="icon" href="assets/favicon.webp">
+<meta name="theme-color" content="#170f0c">
+<title>不良茶房 · 불량다방</title>
+<link rel="icon" type="image/webp" href="assets/favicon.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="film-grain" aria-hidden="true"></div>
-<div class="topline"><span>不良茶房 · BULYANG DABANG</span><span>INCHEON, KOREA · 1998</span><span>OPEN ALL NIGHT</span></div>
-<header class="site-header">
-  <a class="brand" href="#home" aria-label="불량다방 홈"><img src="assets/logo-ko.webp" alt="불량다방 로고"><span>不良茶房 · SINCE 1998</span></a>
-  <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-label="메뉴 열기">☰</button>
-  <nav class="main-nav" id="mainNav" aria-label="주 메뉴">
-    <div class="nav-group"><a class="nav-label" href="#home">다방</a><div class="mega"><div class="mega-intro"><small>WELCOME TO</small><b>불량다방</b><span>비행기는 잘못 탔지만,<br>그대에겐 순정을 탑니다.</span></div><div class="mega-col"><b>다방 둘러보기</b><a href="#intro">불량다방 이야기</a><a href="#owner">사장 잭슨의 인사</a><a href="#gallery">다방 풍경</a></div><div class="mega-photo"><img src="assets/shop-exterior.webp" alt="불량다방 외관"></div></div></div>
-    <div class="nav-group"><a class="nav-label" href="#intro">다방 소개</a><div class="mega"><div class="mega-intro"><small>OUR STORY</small><b>1998, 인천</b><span>홍콩에 가려다 도착한<br>낯선 골목의 다방.</span></div><div class="mega-col"><b>이야기</b><a href="#intro">창업 이야기</a><a href="#owner">사장 인사말</a><a href="#gallery">공간과 사진</a></div><div class="mega-photo"><img src="assets/hero-rainy-street.webp" alt="비 내리는 홍콩풍 골목"></div></div></div>
-    <div class="nav-group"><a class="nav-label" href="#menu">불량 메뉴</a><div class="mega"><div class="mega-intro"><small>TEA & COFFEE</small><b>차림표</b><span>오래된 다방의 한 잔.</span></div><div class="mega-col"><b>메뉴</b><a href="#menu">커피</a><a href="#menu">차와 음료</a><a href="#signature">시그니처 메뉴</a></div><div class="mega-photo"><img src="assets/shop-counter.webp" alt="다방 카운터"></div></div></div>
-    <div class="nav-group"><a class="nav-label" href="#people">불량 식구들</a><div class="mega"><div class="mega-intro"><small>THE FAMILY</small><b>이곳의 사람들</b><span>각자의 사연을 가진<br>불량다방의 식구들.</span></div><div class="mega-col"><b>사람들</b><a href="#owner">사장 잭슨</a><a href="#manager">매니저 · 마담</a><a href="#people">식구들 소개</a></div><div class="mega-photo"><img src="assets/shop-interior-booth.webp" alt="다방 좌석"></div></div></div>
-    <div class="nav-group"><a class="nav-label" href="#pager">불량삐삐</a><div class="mega"><div class="mega-intro"><small>PAGER SERVICE</small><b>삐삐가 울립니다</b><span>숫자로 남기는<br>그 시절의 호출.</span></div><div class="mega-col"><b>호출 서비스</b><a href="#pager">삐삐 번호 발급</a><a href="#pager">호출 보내기</a><a href="#pager">숫자 암호표</a></div><div class="mega-photo pager-thumb"><img src="assets/pager-blank.webp" alt="불량다방 삐삐"></div></div></div>
-    <div class="nav-group"><a class="nav-label" href="#gallery">사진첩</a><div class="mega"><div class="mega-intro"><small>PHOTO ARCHIVE</small><b>다방 사진첩</b><span>그 골목과 그날의<br>풍경을 모았습니다.</span></div><div class="mega-col"><b>사진</b><a href="#gallery">다방 내부</a><a href="#gallery">골목 풍경</a><a href="#wall">낙서벽</a></div><div class="mega-photo"><img src="assets/shop-interior-window.webp" alt="창가 자리"></div></div></div>
-  </nav>
+<div class="topline"><span>INCHEON · KOREA</span><span>不良茶房 · SINCE 1998</span><span>年中無休 · 24 HOURS</span></div>
+<header>
+ <a class="brand" href="#" data-tab="home" aria-label="불량다방 홈"><img src="assets/logo-ko.webp" alt="불량다방 로고"><img class="brand-hanja" src="assets/logo-hanja.webp" alt="不良茶房"></a>
+ <button id="navToggle" class="hamb" aria-label="메뉴 열기">☰</button>
+ <nav id="nav" aria-label="주 메뉴">
+  <div class="navgroup"><button class="navtop active" data-menu="cafe"><img class="navicon" src="assets/icon-cup.svg" alt="">다방 <span>⌄</span></button><div class="submenu"><button data-tab="home">다방 홈</button><button data-tab="intro">다방 이야기</button><button data-tab="gallery"><img class="subicon" src="assets/icon-wall.svg" alt="">사진첩</button></div></div>
+  <div class="navgroup"><button class="navtop" data-menu="menu"><img class="navicon" src="assets/icon-menu.svg" alt="">차림표 <span>⌄</span></button><div class="submenu"><button data-tab="menu">불량 메뉴</button><button data-tab="signature">시그니처 메뉴</button></div></div>
+  <div class="navgroup"><button class="navtop" data-menu="people"><img class="navicon" src="assets/icon-people.svg" alt="">불량 식구들 <span>⌄</span></button><div class="submenu"><button data-tab="owner">사장 잭슨</button><button data-tab="manager">매니저 · 마담</button><button data-tab="girls">아가씨 소개</button></div></div>
+  <div class="navgroup"><button class="navtop" data-menu="community"><img class="navicon" src="assets/icon-pager.svg" alt="">다방 안쪽 <span>⌄</span></button><div class="submenu"><button data-tab="pager">불량 삐삐</button><button data-tab="wall"><img class="subicon" src="assets/icon-wall.svg" alt="">손글씨 낙서벽</button><button data-tab="cassette"><img class="subicon" src="assets/icon-cassette.svg" alt="">카세트 음악실</button></div></div>
+  <div class="navgroup"><button class="navtop" data-menu="guest"><img class="navicon" src="assets/icon-user.svg" alt="">손님 <span>⌄</span></button><div class="submenu"><button data-tab="account"><img class="subicon" src="assets/icon-user.svg" alt="">회원 등록·로그인</button><button data-tab="inbox">내 삐삐 수신함</button></div></div>
+ </nav>
 </header>
-<main id="home">
-<section class="hero">
-  <img class="hero-bg" src="assets/hero-rainy-street.webp" alt="비 내리는 1990년대 홍콩풍 인천 골목">
-  <div class="hero-shade"></div><div class="hero-copy"><p class="eyebrow">不良茶房 · INCHEON, KOREA · 1998</p>
-  <h1>비행기는 잘못 탔지만,<br><em>그대에겐 순정을 탑니다.</em></h1>
-  <p class="hero-sub">홍콩에 가려다 인천에 도착한 잭슨의 다방.</p>
-  <div class="hero-buttons"><a class="btn red" href="#intro">다방 이야기</a><a class="btn outline" href="#menu">차림표 보기</a></div></div>
-  <div class="hero-caption">A WRONG FLIGHT. A RIGHT PLACE.</div>
+<main>
+<section id="home" class="tab active">
+ <div class="hero">
+  <div class="heroShade"></div>
+  <div class="heroText"><small>1998 · INCHEON, KOREA</small><p class="eyebrow">A WRONG FLIGHT. A RIGHT PLACE.</p>
+   <h1>홍콩으로 가려다<br><em>한국에 왔습니다.</em></h1>
+   <p class="introline">목적지는 틀렸지만, 커피 맛만큼은 틀리지 않았습니다.</p>
+   <strong class="slogan">비행기는 잘못 탔지만,<br>그대에겐 순정을 탑니다.</strong>
+   <div class="heroActions"><button class="primary" data-tab="menu">불량 메뉴 보기</button><button class="outline" data-tab="intro">다방 이야기</button></div>
+  </div>
+  <div class="heroStamp">不良茶房<br><small>SINCE 1998</small></div>
+ </div>
+ <div class="homeFeatures">
+  <button class="feature storyFeature" data-tab="intro"><span>01 · OUR STORY</span><b>홍콩행 비행기,<br>인천에 내리다</b><small>잭슨 사장의 다방 창업기 ↗</small></button>
+  <button class="feature pagerFeature" data-tab="pager"><span>02 · BULYANG PAGER</span><b>그대에게<br>삐삐를 보내세요</b><small>숫자 네 자리로 전하는 마음 ↗</small></button>
+  <button class="feature musicFeature" data-tab="cassette"><span>03 · CASSETTE CLUB</span><b>오늘의 카세트</b><small>세 장의 불량다방 앨범 ↗</small></button>
+ </div>
+ <div class="homeFoot"><img src="assets/logo-hanja.webp" alt="不良茶房"><p>비행기는 잘못 탔지만, 그대에겐 순정을 탑니다.</p></div>
 </section>
-<section class="quick-links">
-  <a href="#owner"><img src="assets/owner.webp" alt=""><span><small>OWNER'S LETTER</small><b>사장 잭슨의 인사</b><i>인사말 읽기 ↗</i></span></a>
-  <a href="#pager"><img src="assets/pager-blank.webp" alt=""><span><small>BULYANG PAGER</small><b>삐삐가 울립니다</b><i>호출 보내기 ↗</i></span></a>
-  <a href="#music"><img src="assets/album-1.webp" alt=""><span><small>NOW PLAYING</small><b>오늘의 카세트</b><i>음악 듣기 ↗</i></span></a>
+
+<section id="intro" class="tab page">
+ <p class="kicker">THE STORY · 1998</p><h1>홍콩으로 가려다<br>한국에 왔습니다.</h1>
+ <div class="storyHero"><div><span>INCHEON, 1998</span><h2>목적지는 틀렸지만,<br>커피 맛만큼은 틀리지 않았습니다.</h2></div></div>
+ <article class="storyCopy"><p><b>1997년, 미국의 어느 작은 영화관.</b></p><p>홍콩 영화에 푹 빠진 미국인 잭슨 씨는 영화 속 낡은 골목과 네온사인, 담배 연기가 자욱한 카페에 매료되었습니다.</p><p>결국 그는 홍콩으로 건너가 자신만의 카페를 차리기로 결심했습니다.</p><p>문제는 비행기표를 잘못 끊었다는 것입니다.</p><p>홍콩에 도착해야 할 잭슨 씨가 내린 곳은 대한민국 인천국제공항이었습니다.</p><p>기왕 이렇게 된 거, 여기서 장사하기로 했습니다.</p><p>마침 대한민국은 IMF 외환위기로 온 나라가 뒤숭숭하던 시절이었습니다. 잭슨 씨는 한국의 다방 문화를 접하고 자신이 꿈꾸던 홍콩의 분위기를 이곳에 옮겨 보기로 했습니다.</p><p>그렇게 1998년, 홍콩에 있어야 할 다방이 대한민국에 문을 열었습니다.</p><h2>그 이름은 불량다방(不良茶房).</h2><p>목적지는 틀렸지만, 커피 맛만큼은 틀리지 않았습니다.</p></article>
+ <div class="photoBand" style="background-image:url('assets/shop-interior-window.webp')"><span>THE PLACE · INCHEON</span><b>오래된 창가 자리, 비 내리는 밤.</b></div>
 </section>
-<section class="story section" id="intro"><div class="story-copy"><p class="kicker">THE STORY · 01</p><h2>홍콩으로 가려다<br>한국에 왔습니다.</h2><p>1997년, 미국의 어느 작은 영화관. 홍콩 영화에 빠진 잭슨은 홍콩에 카페를 차리기로 결심했습니다. 하지만 비행기를 잘못 탔고, 그가 내린 곳은 인천국제공항이었습니다.</p><p>기왕 이렇게 된 거, 여기서 장사하기로 했습니다. IMF 외환위기의 어수선한 공기 속에서 한국의 다방 문화를 만났고, 마침내 1998년 불량다방이 문을 열었습니다.</p><p class="story-sign">목적지는 틀렸지만, 커피 맛만큼은 틀리지 않았습니다.</p></div><figure><img src="assets/shop-exterior.webp" alt="불량다방의 오래된 외관"><figcaption>불량다방 · 골목 끝, 불이 켜진 곳</figcaption></figure></section>
-<section class="owner-section" id="owner"><div class="owner-photo"><img src="assets/owner.webp" alt="사장 잭슨"></div><div class="owner-letter"><p class="kicker">A MESSAGE FROM THE OWNER</p><h2>사장 잭슨의 인사</h2><p>Hello, ladies and gentlemen.</p><p>I'm Jackson, the proud owner of Bulryang Dabang.</p><p>I was supposed to go to Hong Kong, but somehow ended up in Korea. Life doesn't always go according to plan, and neither did my flight.</p><p>So here we are, serving coffee, sharing stories, and bringing a little Hong Kong romance to Korea.</p><p>Whether you're lonely, heartbroken, or simply thirsty, there's always a seat waiting for you at Bulryang Dabang.</p><p>Enjoy your coffee, enjoy the music, and don't forget to leave your heart behind.</p><p class="signature">With love,<br><b>Jackson</b> · Owner of Bulryang Dabang</p></div></section>
-<section class="menu-section section" id="menu"><div class="section-heading"><div><p class="kicker">THE MENU · 02</p><h2>불량 메뉴</h2><p>차림표는 필요한 만큼만, 오래된 다방의 방식으로.</p></div><a href="#signature">시그니처 메뉴 보기 ↗</a></div><div class="menu-layout"><div class="menu-photo"><img src="assets/shop-counter.webp" alt="불량다방 카운터"><span>TEA · COFFEE · SINCE 1998</span></div><div class="menu-list"><div><span>01</span><b>불량커피</b><i>진하게 내린 다방 커피</i><strong>2,000원</strong></div><div><span>02</span><b>냉커피</b><i>얼음 가득, 달콤한 커피</i><strong>2,500원</strong></div><div><span>03</span><b>쌍화차</b><i>견과를 올린 따뜻한 한 잔</i><strong>3,000원</strong></div><div><span>04</span><b>유자차</b><i>향긋하고 달큰한 차</i><strong>2,000원</strong></div><div><span>05</span><b>코코아</b><i>부드럽고 진한 코코아</i><strong>2,000원</strong></div><small>※ 가상 다방 프로젝트용 메뉴·가격입니다.</small></div></div></section>
-<section class="signature-section section" id="signature"><p class="kicker">HOUSE SPECIALS · 03</p><h2>시그니처 메뉴</h2><div class="signature-grid"><article><img src="assets/menu-black-coffee.webp" alt="불량커피"><b>불량커피</b><span>다방의 첫 잔</span></article><article><img src="assets/menu-sweet-rice-tea.webp" alt="쌍화차"><b>불량쌍화차</b><span>느리게 마시는 한 잔</span></article><article><img src="assets/menu-cocoa.webp" alt="코코아"><b>불량코코아</b><span>달콤한 밤의 끝</span></article></div></section>
-<section class="people-section section" id="people"><p class="kicker">THE FAMILY · 04</p><h2>불량 식구들</h2><div class="people-grid"><article id="manager"><img src="assets/manager.webp" alt="매니저 마담"><div><small>MANAGER · MADAM</small><h3>마담</h3><p>28세 · 194cm · 근무 경력 약 7년</p><p>돈 벌려고 다방에서 일하고 있습니다. 7년 정도 일하고 현재는 마담까지 올라왔네요.</p><p>시끄러운 건 싫어하지만 이야기를 나누는 것은 좋아합니다. 요즘은 삐삐를 색깔별로 모으는 것이 취미입니다.</p></div></article></div></section>
-<section class="gallery-section section" id="gallery"><div class="section-heading"><div><p class="kicker">PHOTO ARCHIVE · 05</p><h2>다방 사진첩</h2></div><span>INSIDE THE DABANG</span></div><div class="gallery-grid"><figure><img src="assets/shop-interior-booth.webp" alt="안쪽 좌석"><figcaption>안쪽 좌석</figcaption></figure><figure><img src="assets/shop-counter.webp" alt="카운터"><figcaption>카운터</figcaption></figure><figure><img src="assets/shop-interior-window.webp" alt="창가 자리"><figcaption>창가 자리</figcaption></figure><figure><img src="assets/graffiti-wall.webp" alt="낙서가 가득한 벽"><figcaption>다녀간 사람들의 흔적</figcaption></figure><figure class="wide"><img src="assets/hero-street.webp" alt="비 내리는 골목"><figcaption>비 내리는 골목 · 인천, 1998</figcaption></figure></div></section>
-<section class="pager-section section" id="pager"><div class="pager-intro"><p class="kicker">BULYANG PAGER · 06</p><h2>삐삐가 울립니다.</h2><p>상대방의 삐삐 번호와 숫자 메시지를 입력하세요.</p><div class="pager-art"><img src="assets/pager-blank.webp" alt="불량다방 삐삐 기기"><div class="pager-screen" id="pagerScreen">----</div></div><p class="pager-caption">PAGER SYSTEM · 1998</p></div><form class="pager-form" id="pagerForm"><label for="pagerNumber">받는 사람 삐삐 번호</label><input id="pagerNumber" inputmode="numeric" maxlength="4" placeholder="예: 0123" required><label for="pagerMessage">숫자 메시지</label><input id="pagerMessage" inputmode="numeric" maxlength="4" placeholder="1004" required><div class="pager-codes"><span>486 · 사랑해</span><span>1004 · 천사</span><span>8282 · 빨리빨리</span><span>7942 · 친구 사이</span></div><button class="btn red" type="submit">삐삐 보내기</button><p id="pagerFeedback" aria-live="polite"></p><div class="pager-log" id="pagerLog">최근 호출 내역이 여기에 표시됩니다.</div><small class="demo-note">현재는 브라우저 시제품입니다. 실제 회원 간 호출·실시간 수신은 Supabase 연결 후 활성화됩니다.</small></form></section>
-<section class="music-section section" id="music"><div class="music-heading"><div><p class="kicker">BULYANG CASSETTE CLUB · 07</p><h2>오늘의 카세트</h2><p>불량다방에서만 들을 수 있는 세 장의 테이프.</p></div></div><div class="cassette-deck"><div class="deck-top"><span>不良茶房 · STEREO CASSETTE DECK</span><span id="deckStatus">STOP</span></div><div class="deck-main"><div class="album-sleeve"><img id="albumArt" src="assets/album-1.webp" alt="강남의 순정 앨범 재킷"><span id="albumLabel">SIDE A · C-001</span></div><div class="deck-controls"><div class="track-meta"><small>NOW PLAYING</small><h3 id="trackTitle">강남의 순정</h3><p id="trackSub">江南純情 · 불량다방 제1집</p></div><div class="cassette-window"><img src="assets/cassette.webp" alt="카세트 테이프"><span class="reel reel-left"></span><span class="reel reel-right"></span></div><div class="transport"><button id="prevTrack" aria-label="이전 곡">◀◀</button><button id="musicToggle" class="play-button" aria-label="재생">▶</button><button id="nextTrack" aria-label="다음 곡">▶▶</button></div><div class="timeline"><span id="currentTime">0:00</span><input type="range" id="seekBar" min="0" max="100" value="0"><span id="duration">0:00</span></div><div class="volume-row"><label for="volume">VOLUME</label><input type="range" id="volume" min="0" max="1" step=".01" value=".75"><span id="musicStatus">READY</span></div><div class="track-list"><button data-track="0" class="selected"><b>01</b> 강남의 순정 <small>江南純情</small></button><button data-track="1"><b>02</b> 홍콩행 편도표 <small>香港單程票</small></button><button data-track="2"><b>03</b> 그대에게 삐삐를 <small>給你的呼喚</small></button></div></div></div></div></section>
-<section class="wall-section section" id="wall"><p class="kicker">GRAFFITI WALL · 08</p><h2>낙서벽</h2><p>이 골목에 남기고 싶은 말을 남겨주세요.</p><form id="wallForm"><input id="wallName" maxlength="16" placeholder="이름 또는 별명"><textarea id="wallText" maxlength="140" placeholder="여기에 흔적을 남겨주세요." required></textarea><button class="btn red" type="submit">벽에 남기기</button></form><div id="wallPosts"></div></section>
+
+<section id="menu" class="tab page">
+ <p class="kicker">THE MENU · 不良茶單</p><h1>불량 메뉴</h1><p class="sub">1998년 다방의 차림표. 메뉴를 누르면 세부 분류가 펼쳐집니다.</p>
+ <div class="menuTabs" id="menuTabs"><button class="selected" data-category="coffee">커피</button><button data-category="tea">전통차</button><button data-category="drink">음료</button><button data-category="snack">다과</button></div>
+ <div class="menuPaper"><div class="menuHead"><img src="assets/logo-hanja.webp" alt=""><div><h2>不良茶房</h2><b>불량 메뉴 · 茶單</b><small>SINCE 1998</small></div></div><div id="menuList" class="menuList"></div><p class="menuBottom">배달 가능 · 외상 사절 · 이름은 불량, 서비스는 일류.</p></div>
+</section>
+
+<section id="signature" class="tab page">
+ <p class="kicker">HOUSE SIGNATURE · 1998</p><h1>시그니처 메뉴</h1><p class="sub">일반 차림표와 구분한 불량다방의 대표 메뉴.</p>
+ <div class="signatureGrid">
+  <figure><img src="assets/menu-black-coffee.webp"><figcaption><b>불량커피</b><span>다방의 기본, 진한 한 잔</span></figcaption></figure>
+  <figure><img src="assets/menu-sweet-rice-tea.webp"><figcaption><b>불량 쌍화차</b><span>느긋하게 마시는 따뜻한 차</span></figcaption></figure>
+  <figure><img src="assets/menu-cocoa.webp"><figcaption><b>불량 코코아</b><span>달콤한 밤의 선택</span></figcaption></figure>
+  <figure><img src="assets/coffee-cup.webp"><figcaption><b>오늘의 찻잔</b><span>불량다방의 작은 상징</span></figcaption></figure>
+ </div>
+</section>
+
+<section id="owner" class="tab page">
+ <p class="kicker">OWNER'S LETTER</p><h1>사장 잭슨의 인사</h1>
+ <div class="ownerLetter" style="background-image:linear-gradient(90deg,#160e0be8,#160e0b88),url('assets/shop-counter.webp')"><div><span>FROM THE OWNER · 1998</span><h2>잭슨의 인사말</h2><p>Hello, ladies and gentlemen.</p><p>I'm Jackson, the proud owner of Bulryang Dabang.</p><p>I was supposed to go to Hong Kong, but somehow ended up in Korea. Life doesn't always go according to plan, and neither did my flight.</p><p>So here we are, serving coffee, sharing stories, and bringing a little Hong Kong romance to Korea.</p><p>Whether you're lonely, heartbroken, or simply thirsty, there's always a seat waiting for you at Bulryang Dabang.</p><p>Enjoy your coffee, enjoy the music, and don't forget to leave your heart behind.</p><b>With love,<br>Jackson · Owner of Bulryang Dabang</b><p class="ownerPS">P.S. 이제 몸 파시면 됨미다.</p></div></div>
+ <div class="characterWall"><h2>사장님에게 손글씨 남기기</h2><div class="wallCanvasWrap ownerWall"><img src="assets/graffiti-wall.webp" alt=""><canvas id="canvas-owner" width="1200" height="540"></canvas></div><div class="drawtools"><input type="color" id="color-owner" value="#8d3026"><label>펜 굵기 <input type="range" id="size-owner" min="2" max="24" value="6"></label><button data-clear="owner">지우기</button><button data-save="owner">벽에 남기기</button></div><div id="saved-owner" class="savedDraw"></div></div>
+</section>
+
+<section id="manager" class="tab page">
+ <p class="kicker">THE MADAM</p><h1>매니저 소개</h1>
+ <article class="managerProfile"><img src="assets/manager.webp" alt="마담 프로필"><div><span>THE MADAM · STAFF NO. 001</span><h2>마담</h2><p>나이 28세 · 키 194cm · 근무 경력 약 7년</p><p>돈 벌려고 다방에서 일하고 있습니다. 7년 정도 일하고 현재는 마담까지 올라왔네요.</p><p>시끄러운 건 싫어하지만 이야기를 나누는 것은 좋아합니다.</p><p>요즘은 삐삐 색깔별로 모으는 걸 취미로 하고 있습니다.</p><b>취미 · 컬러별 삐삐 수집</b></div></article>
+ <div class="characterWall"><h2>마담에게 손글씨 남기기</h2><div class="wallCanvasWrap"><img src="assets/graffiti-wall.webp" alt=""><canvas id="canvas-manager" width="1200" height="540"></canvas></div><div class="drawtools"><input type="color" id="color-manager" value="#8d3026"><label>펜 굵기 <input type="range" id="size-manager" min="2" max="24" value="6"></label><button data-clear="manager">지우기</button><button data-save="manager">벽에 남기기</button></div><div id="saved-manager" class="savedDraw"></div></div>
+</section>
+
+<section id="girls" class="tab page">
+ <p class="kicker">THE GIRLS · STAFF</p><h1>아가씨 소개</h1><p class="sub">불량다방에서 만날 수 있는 식구들. 소개는 사장실에서 등록합니다.</p><div id="girlsGrid" class="girlsGrid"></div><p id="noGirls" class="sub">아직 등록된 아가씨가 없습니다.</p><button class="outline" id="girlsMore">아가씨 더 보기</button>
+</section>
+
+<section id="gallery" class="tab page">
+ <p class="kicker">INSIDE THE DABANG</p><h1>다방 사진첩</h1><div class="gallery">
+  <figure><img src="assets/shop-exterior.webp"><figcaption>불량다방 외관</figcaption></figure><figure><img src="assets/shop-interior-booth.webp"><figcaption>안쪽 좌석</figcaption></figure><figure><img src="assets/shop-counter.webp"><figcaption>카운터</figcaption></figure><figure><img src="assets/shop-interior-window.webp"><figcaption>창가 자리</figcaption></figure><figure><img src="assets/graffiti-wall.webp"><figcaption>낙서벽</figcaption></figure><figure><img src="assets/hero-street.webp"><figcaption>비 내리는 골목</figcaption></figure>
+ </div>
+</section>
+
+<section id="pager" class="tab page">
+ <p class="kicker">BULYANG PAGER · 1998</p><h1>삐삐가 울립니다.</h1><p class="sub">상대방의 삐삐 번호와 숫자 메시지를 입력하세요.</p>
+ <div class="pagerStudio">
+  <div class="pagerDevice"><div class="pagerPhysical"><img src="assets/pager-blank.webp" alt="불량다방 삐삐 기기"><div class="pagerLCD"><span id="pagerLCD">----</span><small id="pagerLCDLabel">READY · 1998</small></div></div><p>PAGER SYSTEM · 1998</p><div class="pagerOwner">내 삐삐 번호 <b id="myPager">로그인 후 발급</b></div></div>
+  <div class="pagerFormPanel"><form id="pagerForm"><label>받는 사람 삐삐 번호<input id="toPager" inputmode="numeric" maxlength="4" placeholder="상대방 4자리 번호" required></label><label>숫자 메시지<input id="pagerMsg" inputmode="numeric" maxlength="4" placeholder="예: 486" required></label><div class="pagerCodes"><button type="button" data-code="486">486 · 사랑해</button><button type="button" data-code="1004">1004 · 천사</button><button type="button" data-code="8282">8282 · 빨리빨리</button><button type="button" data-code="1212">1212 · 홀짝홀짝</button><button type="button" data-code="7942">7942 · 친구 사이</button></div><div class="keypad" id="keypad"><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button">7</button><button type="button">8</button><button type="button">9</button><button type="button">*</button><button type="button">0</button><button type="button">⌫</button></div><button class="primary sendPager">삐삐 보내기</button><p id="pagerStatus" aria-live="polite"></p></form></div>
+ </div>
+ <div class="inboxBlock"><h2>최근 호출 기록</h2><div id="pagerMessages"></div></div>
+</section>
+
+<section id="wall" class="tab page">
+ <p class="kicker">GRAFFITI WALL · CHARACTER BY CHARACTER</p><h1>낙서벽</h1><p class="sub">벽에 직접 손글씨를 남겨주세요. 마우스와 터치 모두 지원합니다.</p>
+ <div class="wallTabs"><button class="selected" data-wall-char="public">다방 벽면</button><button data-wall-char="owner">사장 잭슨</button><button data-wall-char="manager">마담</button></div><div class="wallTabs" id="girlWallTabs"></div>
+ <div class="characterWall"><div class="wallCanvasWrap mainWall"><img src="assets/graffiti-wall.webp" alt="불량다방 낙서벽"><canvas id="canvas-wall" width="1600" height="650"></canvas></div><div class="drawtools"><input type="color" id="wallColor" value="#9a2e25"><label>펜 굵기 <input type="range" id="wallSize" min="2" max="28" value="7"></label><button id="wallClear">지우기</button><button id="wallSave">낙서 저장</button></div><div id="wallSaved" class="savedDraw"></div></div>
+</section>
+
+<section id="cassette" class="tab page">
+ <p class="kicker">BULYANG CASSETTE CLUB · 07</p><h1>오늘의 카세트</h1><p class="sub">불량다방에서만 들을 수 있는 세 장의 테이프.</p>
+ <div class="deck">
+  <div class="deckTop"><span>不良茶房 · STEREO CASSETTE DECK</span><span id="deckStatus">TAPE READY</span></div>
+  <div class="deckBody">
+   <div class="albumCover"><img id="albumCover" src="assets/album-1.webp" alt="앨범 재킷"><div><small id="albumNo">BULYANG DABANG · VOL. 01</small><h2 id="albumTitle">강남의 순정</h2><p>불량다방 오리지널 카세트 · SIDE A</p></div></div>
+   <div class="cassetteMachine"><img id="cassetteImage" src="assets/cassette.webp" alt="카세트 테이프"><span class="cassetteGlow"></span></div>
+   <div class="deckControls"><button id="ejectTape">꺼내기</button><button id="deckPrev">◀◀</button><button id="deckPlay">▶ 재생</button><button id="deckNext">▶▶</button><button id="deckStop">■ 정지</button></div>
+   <div class="trackInfo"><span id="deckTrack">01 · 강남의 순정</span><span id="deckTime">00:00 / 00:00</span></div><input id="seek" type="range" min="0" max="100" value="0"><label class="volume">음량 <input id="volume" type="range" min="0" max="1" step=".01" value=".75"></label>
+   <div class="deckBottom"><span id="playState">STOP</span><span>STEREO · DOLBY SYSTEM</span></div>
+  </div>
+  <div class="albumShelf"><button data-album="1"><img src="assets/album-1.webp"><span>제1집 · 강남의 순정</span></button><button data-album="2"><img src="assets/album-2.webp"><span>제2집 · 홍콩행 편도표</span></button><button data-album="3"><img src="assets/album-3.webp"><span>제3집 · 그대에게 삐삐를</span></button></div>
+ </div>
+</section>
+
+<section id="account" class="tab page">
+ <p class="kicker">GUEST REGISTER · PAGER MEMBERSHIP</p><h1>손님 등록</h1><p class="sub">이름과 비밀번호만 입력하면 나만의 삐삐 번호가 발급됩니다.</p>
+ <div class="accountGrid"><form id="signup" class="form"><h2>처음 오셨나요?</h2><label>이름 또는 별명<input id="signupName" maxlength="18" autocomplete="username" required></label><label>비밀번호<input id="signupPass" type="password" minlength="4" autocomplete="new-password" required></label><button class="primary">회원가입 · 삐삐 발급</button><p id="signupStatus"></p></form><form id="login" class="form"><h2>다시 오셨나요?</h2><label>이름 또는 별명<input id="loginName" autocomplete="username" required></label><label>비밀번호<input id="loginPass" type="password" autocomplete="current-password" required></label><button class="outline">로그인</button><p id="loginStatus"></p></form></div><div class="myAccount"><b id="pagerUser">아직 로그인하지 않았습니다.</b><strong id="myPagerAccount">----</strong><button id="logout" class="outline">로그아웃</button></div>
+ <details class="adminDetails"><summary>사장실 · 관리자</summary><form id="adminLogin" class="form"><label>관리자 비밀번호<input id="adminPass" type="password"></label><button>사장실 열기</button><p id="adminStatus"></p></form><div id="adminPanel" hidden>
+  <h2>아가씨 신규 등록</h2><form id="girlForm" class="form"><label>이름<input id="girlName" required></label><label>나이<input id="girlAge" type="number" min="18" max="99"></label><label>키<input id="girlHeight" placeholder="예: 170cm"></label><label>소개<textarea id="girlBio"></textarea></label><label>프로필 이미지 경로<input id="girlImage" placeholder="assets/girl-01.webp"></label><button class="primary">등록하기</button></form><div id="girlAdmin"></div>
+  <h2>공지사항 작성</h2><form id="noticeForm" class="form"><label>제목<input id="noticeTitle"></label><label>내용<textarea id="noticeBody"></textarea></label><button>공지 등록</button></form><div id="noticeList"></div>
+ </div></details>
+</section>
+<section id="inbox" class="tab page"><p class="kicker">YOUR PAGER LOG</p><h1>내 삐삐 수신함</h1><p class="sub">나에게 도착한 호출과 내가 보낸 호출을 확인합니다.</p><div id="inboxFull"></div></section>
 </main>
-<footer><img src="assets/logo-hanja.webp" alt="불량다방 한자 로고"><p>비행기는 잘못 탔지만, 그대에겐 순정을 탑니다.</p><small>연중무휴 · 24시간 영업 · 연락처 032-XXX-1998</small><small>1998 · 不良茶房 · 본 사이트는 창작 프로젝트입니다.</small></footer>
-<audio id="audioPlayer" preload="metadata"></audio><audio id="sfxInsert" src="assets/cassette-insert.mp3" preload="auto"></audio><audio id="sfxPager" src="assets/pager.mp3" preload="auto"></audio>
-<script src="script.js"></script>
+<footer><img src="assets/logo-ko.webp" alt="불량다방"><img class="footerHanja" src="assets/logo-hanja.webp" alt="不良茶房"><p>연중무휴 · 24시간 영업 · 연락처 032-XXX-1998</p><small>1998 · 不良茶房 · 본 사이트는 창작 프로젝트입니다.</small></footer>
+<div class="miniPlayer"><img src="assets/cassette.webp" alt=""><button id="play">▶</button><select id="track"><option value="1">01 · 강남의 순정</option><option value="2">02 · 홍콩행 편도표</option><option value="3">03 · 그대에게 삐삐를</option></select><span id="miniState">STOP</span><button class="miniOpen" data-tab="cassette">카세트 음악실 ↗</button></div>
+<div class="signupGate" id="signupGate"><div class="gateCard"><button class="gateClose" id="gateClose" aria-label="닫기">×</button><img src="assets/logo-ko.webp" alt="불량다방"><small>WELCOME TO BULYANG DABANG · 1998</small><h2>처음 오셨습니까?</h2><p>이름과 비밀번호를 등록하고<br>나만의 삐삐 번호를 발급받으세요.</p><form id="gateSignup"><input id="gateName" placeholder="이름 또는 별명" maxlength="18" required><input id="gatePass" type="password" placeholder="비밀번호 (4자 이상)" minlength="4" required><button class="primary">가입하고 입장하기</button></form><button id="gateLogin" class="textButton">이미 가입했어요 · 로그인</button><button id="guestEnter" class="textButton">일단 둘러보기</button><p id="gateStatus"></p></div></div>
+<audio id="audio" preload="metadata"></audio><audio id="pagerSound" src="assets/pager.mp3"></audio><audio id="insertSound" src="assets/cassette-insert.mp3"></audio><audio id="tapeNoise" src="assets/tape-noise.mp3"></audio>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase/config.js"></script><script src="script.js"></script>
 </body></html>
