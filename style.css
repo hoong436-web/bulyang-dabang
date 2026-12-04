@@ -115,3 +115,19 @@ footer{padding:48px 15px 110px;background:#100a08;text-align:center;color:#b9a88
 }
 
 .adminSessionBar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #8b6a46;margin-bottom:20px}.adminSessionBar button{cursor:pointer}
+
+/* DJ music room */
+.djSubmitGrid,.djPublicLists,.djAdminLists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:28px 0}
+.djForm,.djPublicLists>div,.djAdminLists>section{background:var(--paper,#f7f0e4);border:1px solid rgba(65,42,28,.18);padding:22px;border-radius:8px}
+.djForm h2,.djPublicLists h2,.djAdminLists h3{margin-top:0}
+.djList{display:grid;gap:12px}
+.djCard{border-bottom:1px solid rgba(65,42,28,.18);padding:12px 0}
+.djCard:last-child{border-bottom:0}
+.djCard small{display:block;color:#8a7664;margin-bottom:6px}
+.djCard h3{margin:4px 0 8px}
+.djCard p{white-space:pre-wrap;line-height:1.65;margin:6px 0}
+.djCard .djAnon{font-size:12px;color:#8d3026;font-weight:700}
+.djAdminCard{border:1px solid rgba(65,42,28,.18);padding:12px;margin:10px 0;border-radius:6px}
+.djAdminCard p{white-space:pre-wrap}
+.djAdminCard button{margin:4px 6px 0 0}
+@media(max-width:760px){.djSubmitGrid,.djPublicLists,.djAdminLists{grid-template-columns:1fr}.djForm,.djPublicLists>div{padding:16px}}

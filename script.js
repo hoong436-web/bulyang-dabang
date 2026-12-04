@@ -299,8 +299,9 @@ function renderNotices(){const markup=notices.map(n=>`<article class="messageRow
 function resetGirl(){editingGirl=null;$('#girlForm').reset();$('#girlSave').textContent='등록하기';$('#girlCancel').hidden=true;}
 function resetNotice(){editingNotice=null;$('#noticeForm').reset();$('#noticeSave').textContent='공지 등록';$('#noticeCancel').hidden=true;}
 $('#girlCancel').onclick=resetGirl;$('#noticeCancel').onclick=resetNotice;
-$('#manageGirls').onclick=()=>{$('#staffManage').hidden=false;$('#noticeManage').hidden=true;};
-$('#manageNotices').onclick=()=>{$('#staffManage').hidden=true;$('#noticeManage').hidden=false;};
+$('#manageGirls').onclick=()=>{$('#staffManage').hidden=false;$('#noticeManage').hidden=true;$('#djManage').hidden=true;};
+$('#manageNotices').onclick=()=>{$('#staffManage').hidden=true;$('#noticeManage').hidden=false;$('#djManage').hidden=true;};
+$('#manageDJ').onclick=()=>{$('#staffManage').hidden=true;$('#noticeManage').hidden=true;$('#djManage').hidden=false;loadDjAdmin();};
 $('#noticeForm').onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{if(!adminAuthUser||!adminSupa)throw Error('관리자 인증이 필요합니다.');const payload={title:$('#noticeTitle').value.trim(),body:$('#noticeBody').value,date:new Date().toLocaleDateString('ko-KR')};const query=editingNotice?adminSupa.from('shop_notices').update(payload).eq('id',editingNotice.id):adminSupa.from('shop_notices').insert(payload);const {error}=await query.select('id').single();if(error)throw error;resetNotice();await loadSharedContent();}catch(err){alert(err.message)}finally{button.disabled=false}};
 let adminAuthUser=null;
 const adminSupa=(dbConfig?.url&&dbConfig?.anonKey&&window.supabase?.createClient)?window.supabase.createClient(dbConfig.url,dbConfig.anonKey,{auth:{storageKey:'bd-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
@@ -341,12 +342,68 @@ $('#adminLogout').onclick=async()=>{
 };
 
 const publicSupa=supa?window.supabase.createClient(dbConfig.url,dbConfig.anonKey,{auth:{storageKey:"bd-public-read",persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}):null;
+
+let djRows=[];
+function formatDjDate(value){try{return new Date(value).toLocaleString('ko-KR')}catch{return ''}}
+function renderDjPublic(rows){
+ const stories=rows.filter(x=>x.kind==='story');
+ const requests=rows.filter(x=>x.kind==='request');
+ $('#djStories').innerHTML=stories.map(x=>`<article class="djCard"><small><span class="djAnon">익명의 손님</span> · ${esc(formatDjDate(x.created_at))}</small><h3>${esc(x.title||'사연')}</h3><p>${esc(x.body||'')}</p></article>`).join('')||'<p class="sub">아직 도착한 사연이 없습니다.</p>';
+ $('#djRequests').innerHTML=requests.map(x=>`<article class="djCard"><small><span class="djAnon">익명의 손님</span> · ${esc(formatDjDate(x.created_at))}</small><h3>${esc(x.song_title||'')}</h3><p><b>${esc(x.artist||'')}</b></p>${x.reason?`<p>${esc(x.reason)}</p>`:''}</article>`).join('')||'<p class="sub">아직 신청곡이 없습니다.</p>';
+}
+async function loadDjPublic(){
+ if(!publicSupa)return;
+ const {data,error}=await publicSupa.from('dj_public_submissions').select('id,kind,title,body,song_title,artist,reason,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){$('#djStories').textContent='사연을 불러오지 못했습니다.';$('#djRequests').textContent='신청곡을 불러오지 못했습니다.';console.warn('DJ 공개 목록 조회 실패',error);return}
+ djRows=data||[];renderDjPublic(djRows);
+ if(adminAuthUser)await loadDjAdmin();
+}
+async function submitDj(kind,values,statusEl){
+ statusEl.textContent='';
+ if(!supa||!current?.id||String(current.id).startsWith('local-')){statusEl.textContent='사연과 신청곡은 회원 로그인 후 보낼 수 있습니다.';return}
+ const {data:authData,error:authError}=await supa.auth.getUser();
+ if(authError||!authData?.user||authData.user.id!==current.id){statusEl.textContent='로그인 상태를 확인할 수 없습니다. 다시 로그인해 주세요.';return}
+ const payload={kind,author_id:authData.user.id,...values};
+ const {error}=await supa.from('dj_submissions').insert(payload);
+ if(error){statusEl.textContent='전송하지 못했습니다: '+error.message;return}
+ statusEl.textContent=kind==='story'?'사연을 익명으로 보냈습니다.':'신청곡을 익명으로 보냈습니다.';
+ statusEl.closest('form').reset();
+ await loadDjPublic();
+}
+$('#djStoryForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ submitDj('story',{title:$('#djStoryTitle').value.trim(),body:$('#djStoryBody').value.trim()},$('#djStoryStatus'));
+});
+$('#djRequestForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ submitDj('request',{song_title:$('#djSongTitle').value.trim(),artist:$('#djArtist').value.trim(),reason:$('#djReason').value.trim()},$('#djRequestStatus'));
+});
+async function loadDjAdmin(){
+ if(!adminAuthUser||!adminSupa)return;
+ const {data,error}=await adminSupa.from('dj_submissions').select('*').order('created_at',{ascending:false}).limit(200);
+ if(error){$('#sharedStatus').textContent='DJ 관리 조회 실패: '+error.message;return}
+ const rows=data||[];
+ const authorIds=[...new Set(rows.map(x=>x.author_id).filter(Boolean))];
+ const {data:authors}=authorIds.length?await adminSupa.from('profiles').select('id,display_name,pager_no').in('id',authorIds):{data:[]};
+ const authorMap=new Map((authors||[]).map(a=>[a.id,`${a.display_name} · 삐삐 ${a.pager_no}`]));
+ const render=(kind)=>rows.filter(x=>x.kind===kind).map(x=>`<article class="djAdminCard"><small>${esc(formatDjDate(x.created_at))} · 작성자: ${esc(authorMap.get(x.author_id)||'회원 정보 확인 불가')}</small>${kind==='story'?`<h4>${esc(x.title||'사연')}</h4><p>${esc(x.body||'')}</p>`:`<h4>${esc(x.song_title||'')} · ${esc(x.artist||'')}</h4><p>${esc(x.reason||'')}</p>`}<p>상태: ${x.is_read?'확인함':'미확인'}</p><button type="button" data-dj-read="${x.id}" data-read="${x.is_read?'false':'true'}">${x.is_read?'미확인으로':'확인 완료'}</button><button type="button" data-dj-delete="${x.id}">삭제</button></article>`).join('')||'<p class="sub">등록된 항목이 없습니다.</p>';
+ $('#djAdminStories').innerHTML=render('story');$('#djAdminRequests').innerHTML=render('request');
+ for(const el of [$('#djAdminStories'),$('#djAdminRequests')])el.onclick=async e=>{
+  const b=e.target.closest('button');if(!b||!adminAuthUser)return;
+  try{
+   if(b.dataset.djRead){const {error}=await adminSupa.from('dj_submissions').update({is_read:b.dataset.read==='true'}).eq('id',b.dataset.djRead);if(error)throw error}
+   else if(b.dataset.djDelete&&confirm('이 항목을 삭제할까요?')){const {error}=await adminSupa.from('dj_submissions').delete().eq('id',b.dataset.djDelete);if(error)throw error}
+   await loadDjAdmin();await loadDjPublic();
+  }catch(err){alert(err.message)}
+ };
+}
 async function loadSharedContent(){
  if(!supa)return;
  const [g,n]=await Promise.all([publicSupa.from('staff_profiles').select('*').order('wall_key'),publicSupa.from('shop_notices').select('*').order('id',{ascending:false})]);
  if(!g.error){girls=g.data||[];renderGirls();}else $('#noGirls').textContent='소개를 불러오지 못했습니다.';
  if(!n.error){notices=n.data||[];renderNotices();}else $('#publicNoticeList').textContent='공지를 불러오지 못했습니다.';
  if(adminAuthUser){const [ag,an]=await Promise.all([adminSupa.from('staff_profiles').select('*').order('wall_key'),adminSupa.from('shop_notices').select('*').order('id',{ascending:false})]);$('#sharedStatus').textContent=[g.error,n.error,ag.error,an.error].filter(Boolean).map(x=>x.message).join(' / ');renderSharedAdmin(ag.data||[],an.data||[]);}
+ await loadDjPublic();
 }
 function renderSharedAdmin(gs,ns){
  $('#girlAdmin').innerHTML=gs.map(g=>`<article class="messageRow"><span>${esc(g.name)}</span><button type="button" data-edit="${esc(g.id)}">수정</button><button type="button" data-delete="${esc(g.id)}">삭제</button></article>`).join('')||'등록된 프로필 없음';
@@ -354,4 +411,5 @@ function renderSharedAdmin(gs,ns){
  for(const [el,rows,table] of [[$('#girlAdmin'),gs,'staff_profiles'],[$('#noticeList'),ns,'shop_notices']])el.onclick=async e=>{const b=e.target.closest('button');if(!b||!adminAuthUser)return;const row=rows.find(x=>String(x.id)===(b.dataset.edit||b.dataset.delete));if(!row)return;try{if(b.dataset.edit){if(table==='staff_profiles'){editingGirl=row;for(const [id,key] of [['girlName','name'],['girlAge','age'],['girlHeight','height'],['girlBio','bio']])$('#'+id).value=row[key]||'';$('#girlImageFile').value='';$('#girlSave').textContent='수정 저장';$('#girlCancel').hidden=false;$('#girlForm').scrollIntoView();}else{editingNotice=row;$('#noticeTitle').value=row.title;$('#noticeBody').value=row.body;$('#noticeSave').textContent='수정 저장';$('#noticeCancel').hidden=false;$('#noticeForm').scrollIntoView();}}else if(confirm('삭제할까요?')){const {error}=await adminSupa.from(table).delete().eq('id',row.id).select('id').single();if(error)throw error;if(table==='staff_profiles')resetGirl();else resetNotice();await loadSharedContent();}}catch(err){alert(err.message)}};
 }
 loadSharedContent();
+loadDjPublic();
 if(supa){setInterval(()=>{if(!document.hidden)loadSharedContent()},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadSharedContent()});}

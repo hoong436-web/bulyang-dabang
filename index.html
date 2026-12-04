@@ -18,7 +18,7 @@
   <div class="navgroup"><button class="navtop active" data-menu="cafe"><img class="navicon" src="assets/icon-cup.svg" alt="">다방 <span>⌄</span></button><div class="submenu"><button data-tab="home">다방 홈</button><button data-tab="notices">공지사항</button><button data-tab="intro">다방 이야기</button><button data-tab="gallery"><img class="subicon" src="assets/icon-wall.svg" alt="">사진첩</button></div></div>
   <div class="navgroup"><button class="navtop" data-menu="menu"><img class="navicon" src="assets/icon-menu.svg" alt="">차림표 <span>⌄</span></button><div class="submenu"><button data-tab="menu">불량 메뉴</button><button data-tab="signature">시그니처 메뉴</button><button data-tab="today-cup">오늘의 찻잔</button></div></div>
   <div class="navgroup"><button class="navtop" data-menu="people"><img class="navicon" src="assets/icon-people.svg" alt="">불량 식구들 <span>⌄</span></button><div class="submenu"><button data-tab="owner">사장 잭슨</button><button data-tab="manager">매니저 · 마담</button><button data-tab="girls">아가씨 소개</button></div></div>
-  <div class="navgroup"><button class="navtop" data-menu="community"><img class="navicon" src="assets/icon-pager.svg" alt="">다방 안쪽 <span>⌄</span></button><div class="submenu"><button data-tab="pager">불량 삐삐</button><button data-tab="wall"><img class="subicon" src="assets/icon-wall.svg" alt="">손글씨 낙서벽</button><button data-tab="cassette"><img class="subicon" src="assets/icon-cassette.svg" alt="">카세트 음악실</button></div></div>
+  <div class="navgroup"><button class="navtop" data-menu="community"><img class="navicon" src="assets/icon-pager.svg" alt="">다방 안쪽 <span>⌄</span></button><div class="submenu"><button data-tab="pager">불량 삐삐</button><button data-tab="wall"><img class="subicon" src="assets/icon-wall.svg" alt="">손글씨 낙서벽</button><button data-tab="cassette"><img class="subicon" src="assets/icon-cassette.svg" alt="">카세트 음악실</button><button data-tab="dj">DJ 음악다방</button></div></div>
   <div class="navgroup"><button class="navtop" data-menu="guest"><img class="navicon" src="assets/icon-user.svg" alt="">손님 <span>⌄</span></button><div class="submenu"><button data-tab="account"><img class="subicon" src="assets/icon-user.svg" alt="">회원 등록·로그인</button><button data-tab="inbox">내 삐삐 수신함</button></div></div>
  </nav>
 </header>
@@ -125,13 +125,37 @@
  </div>
 </section>
 
+<section id="dj" class="tab page">
+ <p class="kicker">DJ MUSIC ROOM · 1998</p><h1>DJ 음악다방</h1>
+ <p class="sub">마음에 담아 둔 이야기와 듣고 싶은 노래를 남겨주세요. 사연은 모든 손님에게 익명으로 공개됩니다.</p>
+ <div class="djSubmitGrid">
+  <form id="djStoryForm" class="form djForm">
+   <h2>사연 보내기</h2>
+   <label>사연 제목<input id="djStoryTitle" maxlength="100" placeholder="제목을 적어주세요" required></label>
+   <label>사연 내용<textarea id="djStoryBody" rows="6" maxlength="3000" placeholder="DJ에게 들려주고 싶은 이야기를 적어주세요." required></textarea></label>
+   <button class="primary" type="submit">익명으로 사연 보내기</button><p id="djStoryStatus" role="status"></p>
+  </form>
+  <form id="djRequestForm" class="form djForm">
+   <h2>신청곡 보내기</h2>
+   <label>곡 제목<input id="djSongTitle" maxlength="150" required></label>
+   <label>가수<input id="djArtist" maxlength="150" required></label>
+   <label>신청 이유<textarea id="djReason" rows="4" maxlength="1500" placeholder="이 노래를 듣고 싶은 이유"></textarea></label>
+   <button class="primary" type="submit">익명으로 신청하기</button><p id="djRequestStatus" role="status"></p>
+  </form>
+ </div>
+ <div class="djPublicLists">
+  <div><h2>손님들의 사연</h2><div id="djStories" class="djList"><p class="sub">사연을 불러오는 중입니다.</p></div></div>
+  <div><h2>신청곡</h2><div id="djRequests" class="djList"><p class="sub">신청곡을 불러오는 중입니다.</p></div></div>
+ </div>
+</section>
 <section id="account" class="tab page">
  <p class="kicker">GUEST REGISTER · PAGER MEMBERSHIP</p><h1>손님 등록</h1><p class="sub">이름과 이메일 주소를 등록하면 나만의 삐삐 번호가 발급됩니다.</p>
  <div class="accountGrid"><form id="signup" class="form"><h2>처음 오셨나요?</h2><label>이름 또는 별명<input id="signupName" maxlength="18" autocomplete="nickname" required></label><label>이메일 주소<input id="signupEmail" type="email" autocomplete="email" inputmode="email" required></label><label>비밀번호<input id="signupPass" type="password" minlength="6" autocomplete="new-password" required></label><button class="primary">회원가입 · 삐삐 발급</button><p id="signupStatus"></p></form><form id="login" class="form"><h2>다시 오셨나요?</h2><label>이메일 주소<input id="loginEmail" type="email" autocomplete="email" inputmode="email" required></label><label>비밀번호<input id="loginPass" type="password" autocomplete="current-password" required></label><button class="outline">로그인</button><p id="loginStatus"></p></form></div><div class="myAccount"><b id="pagerUser">아직 로그인하지 않았습니다.</b><strong id="myPagerAccount">----</strong><button id="logout" class="outline">로그아웃</button></div>
  <form id="nicknameForm" class="form" hidden><h2>내 별명 변경</h2><label>새 닉네임<input id="nicknameInput" maxlength="18" minlength="1" autocomplete="nickname" required></label><button type="submit" class="outline">닉네임 변경</button><p id="nicknameStatus" role="status"></p></form>
  <details class="adminDetails"><summary>사장실 · 관리자</summary><form id="adminLogin" class="form"><label>사장 전용 이메일<input id="adminEmail" type="email" autocomplete="username" required></label><label>사장 전용 비밀번호<input id="adminPass" type="password" autocomplete="current-password" required></label><button type="submit">사장실 로그인</button><p id="adminStatus" role="status"></p></form><div id="adminPanel" hidden><div class="adminSessionBar"><span id="adminIdentity">관리자 인증됨</span><button type="button" id="adminLogout" class="outline">사장실 로그아웃</button></div>
-  <div class="wallTabs"><button type="button" id="manageGirls">아가씨 관리</button><button type="button" id="manageNotices">공지 관리</button></div><p id="sharedStatus" role="status"></p><div id="staffManage"><h2>아가씨 관리</h2><form id="girlForm" class="form"><label>이름<input id="girlName" required></label><label>나이<input id="girlAge" type="number" min="18" max="99"></label><label>키<input id="girlHeight" placeholder="예: 170cm"></label><label>소개<textarea id="girlBio"></textarea></label><label>프로필 사진 선택<input id="girlImageFile" type="file" accept="image/*"><small>JPG, PNG, WEBP 이미지 파일을 선택하세요. (최대 12MB)</small></label><p id="girlImageStatus" class="muted" role="status" aria-live="polite"></p><button class="primary" id="girlSave">등록하기</button><button type="button" id="girlCancel" hidden>수정 취소</button></form><div id="girlAdmin"></div></div>
+  <div class="wallTabs"><button type="button" id="manageGirls">아가씨 관리</button><button type="button" id="manageNotices">공지 관리</button><button type="button" id="manageDJ">DJ 음악다방 관리</button></div><p id="sharedStatus" role="status"></p><div id="staffManage"><h2>아가씨 관리</h2><form id="girlForm" class="form"><label>이름<input id="girlName" required></label><label>나이<input id="girlAge" type="number" min="18" max="99"></label><label>키<input id="girlHeight" placeholder="예: 170cm"></label><label>소개<textarea id="girlBio"></textarea></label><label>프로필 사진 선택<input id="girlImageFile" type="file" accept="image/*"><small>JPG, PNG, WEBP 이미지 파일을 선택하세요. (최대 12MB)</small></label><p id="girlImageStatus" class="muted" role="status" aria-live="polite"></p><button class="primary" id="girlSave">등록하기</button><button type="button" id="girlCancel" hidden>수정 취소</button></form><div id="girlAdmin"></div></div>
   <div id="noticeManage" hidden><h2>공지사항 관리</h2><form id="noticeForm" class="form"><label>제목<input id="noticeTitle" required></label><label>내용<textarea id="noticeBody" required></textarea></label><button id="noticeSave">공지 등록</button><button type="button" id="noticeCancel" hidden>수정 취소</button></form><div id="noticeList"></div></div>
+  <div id="djManage" hidden><h2>DJ 음악다방 관리</h2><p class="sub">작성자 정보는 사장실에서만 확인할 수 있습니다. DJ와 일반 회원에게는 공개되지 않습니다.</p><div class="djAdminLists"><section><h3>사연 관리</h3><div id="djAdminStories"></div></section><section><h3>신청곡 관리</h3><div id="djAdminRequests"></div></section></div></div>
  </div></details>
 </section>
 <section id="inbox" class="tab page"><p class="kicker">YOUR PAGER LOG</p><h1>내 삐삐 수신함</h1><p class="sub">나에게 도착한 호출과 내가 보낸 호출을 확인합니다.</p><div id="inboxFull"></div></section>
@@ -140,5 +164,5 @@
 <div class="miniPlayer"><img src="assets/cassette.webp" alt=""><button id="play">▶</button><select id="track"><option value="1">01 · 강남의 순정</option><option value="2">02 · 홍콩행 편도표</option><option value="3">03 · 그대에게 삐삐를</option></select><span id="miniState">STOP</span><button class="miniOpen" data-tab="cassette">카세트 음악실 ↗</button></div>
 <div class="signupGate" id="signupGate"><div class="gateCard"><button class="gateClose" id="gateClose" aria-label="닫기">×</button><img src="assets/logo-ko.webp" alt="불량다방"><small>WELCOME TO BULYANG DABANG · 1998</small><h2>처음 오셨습니까?</h2><p>이름과 이메일 주소를 등록하고<br>나만의 삐삐 번호를 발급받으세요.</p><form id="gateSignup"><input id="gateName" placeholder="이름 또는 별명" maxlength="18" autocomplete="nickname" required><input id="gateEmail" type="email" placeholder="이메일 주소" autocomplete="email" inputmode="email" required><input id="gatePass" type="password" placeholder="비밀번호 (6자 이상)" minlength="6" autocomplete="new-password" required><button class="primary">가입하고 입장하기</button></form><button id="gateLogin" class="textButton">이미 가입했어요 · 로그인</button><button id="guestEnter" class="textButton">일단 둘러보기</button><p id="gateStatus"></p></div></div>
 <audio id="audio" preload="metadata"></audio><audio id="pagerSound" src="assets/pager.mp3"></audio><audio id="insertSound" src="assets/cassette-insert.mp3"></audio><audio id="tapeNoise" src="assets/tape-noise.mp3"></audio>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase/config.js"></script><script src="script.js?v=20261204-3"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase/config.js"></script><script src="script.js?v=20261205-dj1"></script>
 </body></html>
