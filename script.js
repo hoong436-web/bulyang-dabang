@@ -108,7 +108,7 @@ $('#logout').onclick=async()=>{if(supa)await supa.auth.signOut();current=null;cu
 updateAccount();showGate();
 if(supa){supa.auth.getSession().then(async({data})=>{if(data.session){try{currentAuth=data.session.user;const p=await ensureProfile(data.session.user);setSession({id:p.id,name:p.display_name,pager:p.pager_no})}catch(err){console.error('회원 프로필 복구 실패',err);$('#loginStatus').textContent=err.message}}else{current=null;local.remove('session');updateAccount()}});supa.channel('pager-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'pager_messages'},()=>renderInbox()).subscribe()}
 
-const pagerCodes={486:'사랑해',1004:'천사',8282:'빨리빨리',1212:'홀짝홀짝',7942:'친구 사이'};
+const pagerCodes={"486": "사랑해", "0000": "보고 싶다", "0001": "영원히 하나가 되자", "0242": "연인 사이", "0404": "영원히 사랑해", "1004": "당신의 천사", "1052": "사랑해", "1350": "너 없이는 못 살겠다", "4444": "사랑하는 사람이 사랑하는 사람에게", "5233": "미안해요", "5875": "오빠 싫어", "5842": "오빠와 동생 사이", "7142": "친한 사이", "7179": "친한 친구", "7474": "죽도록 사랑해", "7942": "친구 사이", "100": "돌아와", "045": "빵 사 와", "075": "공 치러 가자", "0925": "볼링장 가자", "0929": "볼링장 가자", "1142": "전화하지 마", "1255": "내가 있는 곳으로 오시오", "1414": "식사나 함께합시다", "1717": "일찍 오세요", "175": "일찍 와", "1750": "일찍 오렴", "5114": "오늘 밤에 전화해라", "825": "빨리 와", "8282": "빨리 와", "9090": "고고", "0027": "땡땡이 치자", "0909": "모든 것이 취소됐다", "108": "괴롭다, 고민 중이다", "112": "긴급 상황", "119": "긴급 호출", "230": "이상 무", "505": "S.O.S", "515": "오~ 이런", "929": "그리고", "1008": "난 지금 고민스러워", "1200": "일이 빵빵", "1212": "술이 먹고 싶어", "1472": "일이 잘되고 있다", "2848": "이판사판", "2929": "짜증 난다", "4175": "생일 축하해", "5200": "오늘은 잊을 수 없는 날입니다", "7115": "축하해요", "8888": "나 팔팔하다", "9413": "구사일생"};
 
 let activePagerInput = $('#toPager');
 ['#toPager','#pagerMsg'].forEach(selector=>{
