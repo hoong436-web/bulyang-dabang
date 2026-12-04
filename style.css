@@ -133,14 +133,19 @@ footer{padding:48px 15px 110px;background:#100a08;text-align:center;color:#b9a88
 @media(max-width:760px){.djSubmitGrid,.djPublicLists,.djAdminLists{grid-template-columns:1fr}.djForm,.djPublicLists>div{padding:16px}}
 
 
-/* DJ public board: ensure submitted text is readable on the light paper cards. */
-.djPublicLists .djCard h3,
-.djPublicLists .djCard p {
-  color: #38251b !important;
+/* DJ 게시판: 공개 화면과 사장실 관리 화면의 본문 글자색 통일 */
+.djCard,
+.djAdminCard {
+  color: #000 !important;
 }
-.djPublicLists .djCard small {
-  color: #78624e !important;
-}
-.djPublicLists .djCard .djAnon {
-  color: #8d3026 !important;
+.djCard small,
+.djCard .djAnon,
+.djCard h3,
+.djCard p,
+.djCard p b,
+.djAdminCard small,
+.djAdminCard h4,
+.djAdminCard p,
+.djAdminCard p b {
+  color: #000 !important;
 }
