@@ -133,19 +133,14 @@ footer{padding:48px 15px 110px;background:#100a08;text-align:center;color:#b9a88
 @media(max-width:760px){.djSubmitGrid,.djPublicLists,.djAdminLists{grid-template-columns:1fr}.djForm,.djPublicLists>div{padding:16px}}
 
 
-/* DJ admin: readable text on the light management cards */
-.djAdminLists > section,
-.djAdminLists > section h3,
-.djAdminCard,
-.djAdminCard small,
-.djAdminCard h4,
-.djAdminCard p,
-.djAdminCard span {
-  color: #412a1c;
+/* DJ public board: ensure submitted text is readable on the light paper cards. */
+.djPublicLists .djCard h3,
+.djPublicLists .djCard p {
+  color: #38251b !important;
 }
-.djAdminCard {
-  background: #f7f0e4;
+.djPublicLists .djCard small {
+  color: #78624e !important;
 }
-.djAdminCard button {
-  color: #412a1c;
+.djPublicLists .djCard .djAnon {
+  color: #8d3026 !important;
 }
