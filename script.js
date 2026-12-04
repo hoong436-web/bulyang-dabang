@@ -165,15 +165,41 @@ updateAccount();
 
 function drawCanvas(canvas,color,size,save){const ctx=canvas.getContext('2d');let active=false,last=null;ctx.lineCap='round';ctx.lineJoin='round';function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}canvas.addEventListener('pointerdown',e=>{active=true;last=point(e);canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(last.x,last.y)});canvas.addEventListener('pointermove',e=>{if(!active)return;const p=point(e);ctx.strokeStyle=color.value;ctx.lineWidth=Number(size.value);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});['pointerup','pointercancel','pointerleave'].forEach(ev=>canvas.addEventListener(ev,()=>active=false));return{clear(){ctx.clearRect(0,0,canvas.width,canvas.height)},save(){save(canvas.toDataURL('image/png'))}}}
 let wallChar='public';const drawingStore=local.get('drawings')||{};
+let graffitiSaving=false;
 async function storeDrawing(char,data){
- const signedIn=!!(supa&&current?.id&&!String(current.id).startsWith('local-'));
- if(signedIn){
-  const {error}=await supa.from('graffiti').insert({character_key:char,author:current.id,image_data:data});
-  if(error){console.error('낙서 저장 실패:',error);const status=$('#wallStatus');if(status)status.textContent='낙서를 서버에 저장하지 못했습니다: '+error.message;return}
+ const status=$('#wallStatus');
+ if(graffitiSaving){if(status)status.textContent='이전 낙서를 저장 중입니다. 잠시 기다려 주세요.';return}
+ if(!supa){if(status)status.textContent='서버 연결이 없습니다. 로그인 후 다시 시도하세요.';return}
+ graffitiSaving=true;
+ try{
+  // Do not trust the browser-cached profile for authorization.
+  // Resolve the current Supabase Auth user for every save.
+  let {data:authData,error:authError}=await supa.auth.getUser();
+  if(authError||!authData?.user){
+   const refreshed=await supa.auth.refreshSession();
+   if(refreshed.error)throw new Error('로그인 세션이 만료되었습니다. 로그아웃 후 다시 로그인해 주세요.');
+   ({data:authData,error:authError}=await supa.auth.getUser());
+  }
+  const user=authData?.user;
+  if(authError||!user)throw new Error('로그인 상태를 확인할 수 없습니다. 다시 로그인해 주세요.');
+  if(!current?.id||String(current.id).startsWith('local-'))throw new Error('서버 회원으로 로그인한 뒤 낙서를 저장해 주세요.');
+  if(String(current.id)!==String(user.id)){
+   console.warn('프로필 ID와 Supabase Auth ID가 달라 Auth ID를 사용합니다.',{profileId:current.id,authId:user.id});
+  }
+  const {error}=await supa.from('graffiti').insert({character_key:char,author:user.id,image_data:data});
+  if(error){
+   console.error('낙서 서버 저장 실패:',{code:error.code,message:error.message,details:error.details,hint:error.hint,char,userId:user.id});
+   if(status)status.textContent=error.message==='permission denied for table graffiti'
+    ?'서버 인증 권한이 적용되지 않았습니다. 로그아웃 후 다시 로그인해 주세요.'
+    :'낙서 저장 실패: '+error.message;
+   return;
+  }
+  if(status)status.textContent='낙서가 서버에 저장되었습니다.';
   await renderDrawings(char);
-  return;
- }
- const d=local.get('drawings')||{};d[char]=d[char]||[];d[char].push(data);local.set('drawings',d);await renderDrawings(char);
+ }catch(err){
+  console.error('낙서 저장 중 오류:',err);
+  if(status)status.textContent=err.message||'낙서 저장에 실패했습니다.';
+ }finally{graffitiSaving=false}
 }
 async function renderDrawings(char){
  const target=char==='public'?'#wallSaved':`#saved-${char}`;const el=$(target);if(!el)return;
