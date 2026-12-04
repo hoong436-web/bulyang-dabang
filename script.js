@@ -48,7 +48,7 @@ audio.addEventListener('play',updatePlayer);audio.addEventListener('pause',updat
 function users(){return local.get('users')||[]}
 function uniquePager(){const taken=users().map(u=>u.pager);for(let i=0;i<9000;i++){let n=String(1000+Math.floor(Math.random()*9000));if(!taken.includes(n)&&!['1004','1212','7942','8282'].includes(n))return n}return String(Date.now()).slice(-4)}
 function setSession(u){current=u;local.set('session',u);updateAccount();renderInbox();refreshSharedGraffiti();['public','owner','manager'].forEach(renderDrawings)}
-function updateAccount(){const pager=current?.pager||'로그인 후 발급';$('#myPager').textContent=pager;$('#myPagerAccount').textContent=pager;$('#pagerUser').textContent=current?`${current.name}님, 불량다방 삐삐가 개통되었습니다.`:'아직 로그인하지 않았습니다.';showLCD(current?.pager||'----',current?'MY PAGER':'READY · 1998')}
+function updateAccount(){const pager=current?.pager||'로그인 후 발급';const nf=$('#nicknameForm');if(nf){nf.hidden=!current;$('#nicknameInput').value=current?.name||'';}$('#myPager').textContent=pager;$('#myPagerAccount').textContent=pager;$('#pagerUser').textContent=current?`${current.name}님, 불량다방 삐삐가 개통되었습니다.`:'아직 로그인하지 않았습니다.';showLCD(current?.pager||'----',current?'MY PAGER':'READY · 1998')}
 function showGate(){if(!current&&!sessionStorage.getItem('bd-gate-dismissed'))$('#signupGate').classList.add('show')}
 function closeGate(){ $('#signupGate').classList.remove('show');sessionStorage.setItem('bd-gate-dismissed','1')}
 function localSignup(name,pass){let all=users();if(all.some(u=>u.name.toLowerCase()===name.toLowerCase()))throw Error('이미 사용 중인 이름입니다.');let u={id:'local-'+Date.now(),name,pass,pager:uniquePager(),created:new Date().toISOString()};local.set('users',[...all,u]);setSession(u);return u}
@@ -104,6 +104,24 @@ $('#signup').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disable
 $('#login').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await login($('#loginEmail').value,$('#loginPass').value);$('#loginStatus').textContent='로그인했습니다.';closeGate()}catch(err){$('#loginStatus').textContent=err.message}finally{b.disabled=false}};
 $('#gateSignup').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const result=await signup($('#gateName').value,$('#gateEmail').value,$('#gatePass').value);if(result.confirmationRequired){$('#gateStatus').textContent=`${result.email}로 인증 메일을 보냈습니다. 메일의 인증 링크를 누른 뒤 로그인하세요.`;return}$('#gateStatus').textContent=`환영합니다. 삐삐 번호 ${result.pager}가 발급되었습니다.`;$('#pagerSound').play().catch(()=>{});setTimeout(closeGate,800)}catch(err){$('#gateStatus').textContent=err.message}finally{b.disabled=false}};
 $('#gateClose').onclick=closeGate;$('#guestEnter').onclick=closeGate;$('#gateLogin').onclick=()=>{closeGate();showTab('account');$('#loginEmail').focus()};
+$('#nicknameForm').onsubmit=async e=>{
+ e.preventDefault();
+ const button=e.submitter,status=$('#nicknameStatus');
+ const name=String($('#nicknameInput').value||'').trim();
+ if(!current?.id||String(current.id).startsWith('local-')){status.textContent='Supabase 회원으로 로그인해야 닉네임을 변경할 수 있습니다.';return}
+ if(!name||name.length>18){status.textContent='닉네임은 1~18자로 입력하세요.';return}
+ button.disabled=true;status.textContent='변경 중입니다.';
+ try{
+  const {data:authData,error:authError}=await supa.auth.getUser();
+  if(authError||!authData?.user||authData.user.id!==current.id)throw Error('로그인 세션을 확인할 수 없습니다. 다시 로그인해 주세요.');
+  const {data,error}=await supa.from('profiles').update({display_name:name}).eq('id',authData.user.id).select('id,display_name,pager_no').single();
+  if(error){if(error.code==='23505')throw Error('이미 사용 중인 닉네임입니다. 다른 이름을 입력하세요.');throw error}
+  current={...current,name:data.display_name,pager:data.pager_no};
+  local.set('session',current);updateAccount();renderInbox();
+  status.textContent='닉네임이 변경되었습니다.';
+ }catch(err){status.textContent=err.message||'닉네임 변경에 실패했습니다.'}
+ finally{button.disabled=false}
+};
 $('#logout').onclick=async()=>{if(supa)await supa.auth.signOut();current=null;currentAuth=null;localStorage.removeItem('bd-session');local.remove('session');updateAccount();renderInbox()};
 updateAccount();showGate();
 if(supa){supa.auth.getSession().then(async({data})=>{if(data.session){try{currentAuth=data.session.user;const p=await ensureProfile(data.session.user);setSession({id:p.id,name:p.display_name,pager:p.pager_no})}catch(err){console.error('회원 프로필 복구 실패',err);$('#loginStatus').textContent=err.message}}else{current=null;local.remove('session');updateAccount()}});supa.channel('pager-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'pager_messages'},()=>renderInbox()).subscribe()}
