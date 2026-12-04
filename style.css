@@ -131,3 +131,6 @@ footer{padding:48px 15px 110px;background:#100a08;text-align:center;color:#b9a88
 .djAdminCard p{white-space:pre-wrap}
 .djAdminCard button{margin:4px 6px 0 0}
 @media(max-width:760px){.djSubmitGrid,.djPublicLists,.djAdminLists{grid-template-columns:1fr}.djForm,.djPublicLists>div{padding:16px}}
+
+/* DJ 공개 사연·신청곡 카드: 밝은 종이 배경에서 본문 글자 대비 확보 */
+.djCard h3,.djCard p{color:var(--ink,#1c120e)}
